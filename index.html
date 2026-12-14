@@ -2885,7 +2885,27 @@ function vMe() {
 /* ───────────── 学习会话 ───────────── */
 let S = null;
 
+/* 「今日要背」按板块顺序（THEMES 的 n 1→24），同板块内按词书顺序，不随机 */
+function todayListWords() {
+  const ids = new Set(DB.today || []);
+  const themeIdx = new Map(THEMES.map((t, i) => [t.id, i]));
+  const bookIdx = new Map(bookWords().map((w, i) => [w.id, i]));
+  return bookWords()
+    .filter(w => ids.has(w.id))
+    .sort((a, b) => {
+      const ta = themeIdx.has(a.theme) ? themeIdx.get(a.theme) : 999;
+      const tb = themeIdx.has(b.theme) ? themeIdx.get(b.theme) : 999;
+      if (ta !== tb) return ta - tb;
+      return bookIdx.get(a.id) - bookIdx.get(b.id);
+    });
+}
+
 function buildQueue(opts = {}) {
+  if (opts.today) {
+    return todayListWords()
+      .filter(w => !isKilled(w.id))
+      .map(w => ({ id: w.id, kind: DB.states[w.id] ? 'rev' : 'new' }));
+  }
   let ws = bookWords();
   if (opts.theme === '!') ws = ws.filter(w => !w.theme);
   else if (opts.theme) ws = ws.filter(w => w.theme === opts.theme);
@@ -3299,8 +3319,7 @@ function openThemeSheet(tid, e) {
 }
 
 function openTodaySheet() {
-  const ids = DB.today || [];
-  const list = ids.map(wordById).filter(Boolean);
+  const list = todayListWords();
   const byTheme = {};
   list.forEach(w => { (byTheme[w.theme] ||= []).push(w); });
   const groups = THEMES.filter(t => byTheme[t.id]).map(t => `
