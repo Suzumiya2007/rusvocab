@@ -1,0 +1,3339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0e0f11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>俄语背单词</title>
+<style>
+/* 俄语背单词 · 样式（浅色＝不背单词风；深色可切换） */
+:root{
+  --bg:#f3f4f6; --bg2:#eceef1;
+  --card:#ffffff; --card2:#f7f8fa;
+  --line:#e7e9ee;
+  --txt:#15171a; --dim:#7a7f88; --dim2:#a9aeb6;
+  --accent:#f2704a; --accent-ink:#fff; --accent-soft:#fdefe9;
+  --ok:#1f9d68; --warn:#d9861a; --bad:#dd4b39;
+  --ring-track:#e9ebef; --btn-active:#f0f1f4; --input-bg:#fff;
+  --header-bg:rgba(243,244,246,.9); --nav-bg:rgba(255,255,255,.96);
+  --sheet-bg:#fff; --toast-bg:#26282c; --heat0:#e9ebef;
+  --shadow:0 1px 2px rgba(20,22,26,.05), 0 10px 30px rgba(20,22,26,.05);
+  --r:18px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+[data-theme="dark"]{
+  --bg:#0e0f11; --bg2:#141518;
+  --card:#1b1c20; --card2:#232428;
+  --line:#2a2b30;
+  --txt:#f2f3f5; --dim:#9a9ca3; --dim2:#6b6d74;
+  --accent:#3b9dff; --accent-ink:#fff; --accent-soft:#16273a;
+  --ok:#37c98b; --warn:#f0a33c; --bad:#ff5f5f;
+  --ring-track:#262b31; --btn-active:#2b2d32; --input-bg:#121316;
+  --header-bg:rgba(14,15,17,.92); --nav-bg:rgba(18,19,22,.96);
+  --sheet-bg:#191a1e; --toast-bg:#2a2c31; --heat0:#1e2024;
+  --shadow:none;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:-apple-system,"HarmonyOS Sans SC","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px;line-height:1.45;overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+  transition:background .2s,color .2s;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,select,textarea{font-family:inherit}
+#app{max-width:640px;width:min(100%,var(--appw,100%));margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+
+/* 顶栏 */
+header{position:sticky;top:0;z-index:20;background:var(--header-bg);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px;flex:1}
+header .sub{font-size:12px;color:var(--dim);max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+
+main{flex:1;padding:16px 16px calc(88px + var(--safe-b));display:flex;flex-direction:column;gap:14px}
+main.study{padding:14px 14px calc(24px + var(--safe-b))}
+
+/* 通用 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card.tight{padding:13px 15px}
+.card.flat{box-shadow:none}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:8px}
+.muted{color:var(--dim)}
+.dim2{color:var(--dim2)}
+.small{font-size:12.5px}
+.center{text-align:center}
+h2{font-size:15px;margin:0;font-weight:600}
+.sec-title{font-size:13px;color:var(--dim);margin:4px 3px -4px;letter-spacing:.4px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--card2);border:1px solid var(--line);border-radius:14px;
+  padding:11px 16px;font-size:14px;font-weight:550;transition:.15s;user-select:none;color:var(--txt)}
+.btn:active{transform:scale(.975);background:var(--btn-active)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink);font-weight:650}
+.btn.primary:active{filter:brightness(.94);background:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.wide{display:flex;width:100%}
+.btn:disabled{opacity:.45}
+
+/* 今日 · 签到卡（不背单词那种大圆角） */
+.checkin{background:linear-gradient(165deg,#ffffff 0%,#f6f7f9 100%);
+  border:1px solid var(--line);border-radius:26px;padding:26px 20px;text-align:center;
+  box-shadow:var(--shadow);position:relative;transition:.2s}
+[data-theme="dark"] .checkin{background:linear-gradient(165deg,#1d2733 0%,#1a1b20 60%)}
+.checkin .ic{font-size:30px;line-height:1;color:var(--txt)}
+.checkin .t{font-size:20px;font-weight:650;margin-top:8px;letter-spacing:.3px;color:var(--txt)}
+.checkin .d{font-size:12.5px;color:var(--dim);margin-top:3px;letter-spacing:.5px}
+.checkin .go{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:10px 22px;
+  border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:14px}
+.checkin.done .ic{color:var(--ok)}
+.checkin .streak{font-size:12.5px;color:var(--dim);margin-top:10px}
+
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dual .b{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow)}
+.dual .b span{font-size:13px;color:var(--dim);letter-spacing:.5px}
+.dual .b b{display:block;font-size:32px;font-weight:700;color:var(--accent);margin-top:4px;font-variant-numeric:tabular-nums}
+
+/* 今天进度条 */
+.progline{height:6px;background:var(--heat0);border-radius:3px;overflow:hidden}
+.progline i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:19px;font-weight:700}
+.stat span{font-size:11.5px;color:var(--dim)}
+
+.daybar{display:flex;gap:3px;align-items:flex-end;height:42px}
+.daybar i{flex:1;background:var(--heat0);border-radius:3px;min-height:5px;display:block}
+.daybar i.on{background:var(--accent)}
+.daybar i.today{background:var(--txt)}
+
+/* 板块列表 */
+.theme-row{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;
+  background:var(--card);border:1px solid var(--line);transition:.15s;box-shadow:var(--shadow)}
+.theme-row:active{background:var(--btn-active)}
+.theme-row .idx{width:28px;font-size:15px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+.theme-row .nm{flex:1;font-size:16.5px;font-weight:600;letter-spacing:.2px}
+.theme-row .cnt{font-size:12px;color:var(--dim)}
+.bar{height:4px;border-radius:2px;background:var(--heat0);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.emoji{font-size:17px;width:22px;text-align:center}
+
+/* 学习卡 */
+.sess-top{display:flex;align-items:center;gap:12px;padding:2px 4px 8px}
+.prog{flex:1;height:5px;background:var(--heat0);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.quit{width:34px;height:34px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--dim)}
+.star{width:34px;height:34px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--dim2)}
+.star.on{color:#f5b301;border-color:#f5d98a;background:#fffbef}
+[data-theme="dark"] .star.on{background:#2a2415;border-color:#5a4a1a}
+
+.killbtn{width:34px;height:34px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--bad);
+  font-family:"KaiTi","STKaiti","Kaiti SC","Songti SC",serif;letter-spacing:0}
+.killbtn:active{transform:scale(.94);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+
+.backbar{display:flex;align-items:center;gap:5px;width:100%;padding:8px 10px;border-radius:12px;
+  color:var(--dim2);font-size:13.5px;background:transparent;text-align:left}
+.backbar .ic{font-size:17px;line-height:1;margin-top:-1px}
+.backbar.on{color:var(--dim)}
+.backbar.on:active{background:var(--btn-active)}
+.backbar[disabled]{opacity:.75}
+
+.undo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:color-mix(in srgb,var(--bad) 9%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 28%,var(--line));
+  border-radius:14px;padding:9px 12px;font-size:13px;color:var(--txt)}
+.undo-bar button{color:var(--bad);font-weight:700;font-size:13.5px;padding:5px 12px;border-radius:10px;
+  background:color-mix(in srgb,var(--bad) 13%,transparent)}
+
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px 20px 24px;
+  text-align:center;min-height:186px;display:flex;flex-direction:column;justify-content:center;gap:10px;box-shadow:var(--shadow)}
+.qword{font-size:40px;font-weight:700;letter-spacing:0;line-height:1.2;word-break:break-word}
+.qword.sm{font-size:28px}
+.qpos{font-size:12.5px;color:var(--dim);letter-spacing:.4px}
+.qemoji{font-size:54px;line-height:1.05;margin:2px 0 0}
+.qex{font-size:14px;color:var(--dim);line-height:1.5;margin-top:8px;padding:0 4px}
+.exzh{font-size:13px;color:var(--dim);margin-top:8px;padding-left:2px}
+.speak{width:46px;height:46px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;margin:4px auto 0;font-size:18px}
+
+/* 滑块 */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:30px;width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:var(--heat0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--accent);margin-top:-7.5px;border:3px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+input[type=range]::-moz-range-track{height:7px;border-radius:4px;background:var(--heat0)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid var(--card)}
+
+.opt{display:flex;gap:10px;align-items:flex-start;padding:14px 15px;border-radius:16px;
+  background:var(--card);border:1px solid var(--line);font-size:15.5px;text-align:left;transition:.12s;box-shadow:var(--shadow)}
+.opt:active{background:var(--btn-active)}
+.opt .k{width:22px;color:var(--dim2);font-size:13px;padding-top:2px;flex:0 0 22px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.opt.ok .k{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.opt.bad .k{color:var(--bad)}
+.opt[disabled]{opacity:.9}
+
+.ans{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.ans .zh{font-size:19px;font-weight:600}
+.ex{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14.5px}
+.ex .zh2{color:var(--dim);font-size:13px;margin-top:3px}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.grade .btn{padding:12px 4px;font-size:13.5px;flex-direction:column;border-radius:14px}
+.grade .btn small{font-size:10.5px;color:var(--dim);font-weight:400}
+.grade .g0{color:var(--bad)}.grade .g3{color:var(--warn)}.grade .g4{color:var(--txt)}.grade .g5{color:var(--ok)}
+
+/* 变位表 */
+.conj{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.conj h4{margin:0 0 8px;font-size:12.5px;color:var(--dim);font-weight:500;letter-spacing:.5px}
+.conj table{width:100%;border-collapse:collapse;font-size:13.5px}
+.conj td{padding:5px 4px;vertical-align:middle}
+.conj td.p{color:var(--dim2);width:52px;font-size:12px;white-space:nowrap}
+.conj td.f{font-weight:600}
+.conj .past{margin-top:6px;font-size:13px;color:var(--dim)}
+.conj .past b{color:var(--txt);font-weight:600}
+.conj .note{margin-top:6px;font-size:12px;color:var(--dim2)}
+
+/* 底部 tab */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--nav-bg);
+  backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;
+  width:min(100%,var(--appw,100%));max-width:640px;margin:0 auto;padding-bottom:var(--safe-b)}
+nav.tabs button{flex:1;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:10.5px;color:var(--dim2);transition:.15s}
+nav.tabs button .ic{font-size:18px;line-height:1}
+nav.tabs button.on{color:var(--accent)}
+
+/* 弹层 */
+#modal{position:fixed;inset:0;z-index:60;display:none;background:rgba(15,17,20,.45);
+  padding:16px;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+.sheet{background:var(--sheet-bg);border:1px solid var(--line);border-radius:22px 22px 16px 16px;
+  width:100%;max-width:600px;max-height:88vh;overflow:auto;padding:18px;padding-bottom:calc(18px + var(--safe-b))}
+.sheet h3{margin:0 0 4px;font-size:17px}
+textarea,input[type=text],input[type=number],select{
+  width:100%;background:var(--input-bg);border:1px solid var(--line);border-radius:12px;
+  color:var(--txt);padding:11px 12px;font-size:14px;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:150px;resize:vertical;line-height:1.5;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+
+#toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);z-index:99;
+  background:var(--toast-bg);color:#fff;padding:10px 16px;border-radius:12px;
+  font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;max-width:80vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl td,.tbl th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{color:var(--dim);font-weight:500;font-size:12px}
+.tbl tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:1.5px 8px;border-radius:8px;font-size:11px;background:var(--card2);color:var(--dim)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 14%,var(--card));color:var(--warn)}
+
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:216px}
+.heat i{aspect-ratio:1;border-radius:5px;background:var(--heat0);display:block}
+.heat i.l1{background:color-mix(in srgb,var(--accent) 30%,var(--card))}
+.heat i.l2{background:color-mix(in srgb,var(--accent) 55%,var(--card))}
+.heat i.l3{background:color-mix(in srgb,var(--accent) 78%,var(--card))}
+.heat i.l4{background:var(--accent)}
+
+.empty{text-align:center;color:var(--dim);padding:40px 16px;font-size:14px}
+.kbd{font-family:ui-monospace,Consolas,monospace;background:var(--card2);border:1px solid var(--line);
+  border-radius:6px;padding:1px 6px;font-size:12.5px}
+hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
+input[type=range]{accent-color:var(--accent);height:26px}
+input[type=checkbox]{accent-color:var(--accent);width:22px;height:22px}
+
+.list-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:0}
+.list-row .w{font-weight:600;font-size:15px}
+.list-row .z{font-size:12.5px;color:var(--dim);margin-top:2px}
+.mini{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:var(--card2);color:var(--dim2);font-size:14px;flex:0 0 30px}
+.mini.on{color:#f5b301}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="hTitle">俄语背单词</h1>
+    <div class="sub" id="hSub"></div>
+  </header>
+  <main id="view"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<script>
+/* 俄语背单词 · 板块定义 + 自动归类规则
+ * 词库在 book1.js（名词/形容词/副词/虚词）与 book1v.js（动词，带变位）
+ */
+
+const THEMES = [
+  { id: 'geo',    n: 1,  name: '自然地理', emoji: '🏔' },
+  { id: 'plant',  n: 2,  name: '植物研究', emoji: '🌿' },
+  { id: 'animal', n: 3,  name: '动物保护', emoji: '🐾' },
+  { id: 'cosmos', n: 4,  name: '太空探索', emoji: '🚀' },
+  { id: 'school', n: 5,  name: '学校教育', emoji: '🏫' },
+  { id: 'tech',   n: 6,  name: '科技发明', emoji: '💡' },
+  { id: 'build',  n: 7,  name: '建筑场所', emoji: '🏛' },
+  { id: 'travel', n: 8,  name: '交通旅游', emoji: '✈️' },
+  { id: 'gov',    n: 9,  name: '国家政府', emoji: '🚩' },
+  { id: 'econ',   n: 10, name: '社会经济', emoji: '💰' },
+  { id: 'law',    n: 11, name: '法律法规', emoji: '⚖️' },
+  { id: 'war',    n: 12, name: '沙场争锋', emoji: '⚔️' },
+  { id: 'role',   n: 13, name: '社会角色', emoji: '👤' },
+  { id: 'action', n: 14, name: '动作行为', emoji: '🏃' },
+  { id: 'health', n: 15, name: '身心健康', emoji: '❤️' },
+  { id: 'time',   n: 16, name: '时间日期', emoji: '🕐' },
+  { id: 'food',   n: 17, name: '饮食起居', emoji: '🍽' },
+  { id: 'house',  n: 18, name: '居室器物', emoji: '🛋' },
+  { id: 'qual',   n: 19, name: '性质状态', emoji: '🎨' },
+  { id: 'space',  n: 20, name: '方位空间', emoji: '🧭' },
+  { id: 'num',    n: 21, name: '数量数字', emoji: '🔢' },
+  { id: 'greet',  n: 22, name: '问候交际', emoji: '👋' },
+  { id: 'art',    n: 23, name: '文学艺术', emoji: '🎭' },
+  { id: 'func',   n: 24, name: '语法虚词', emoji: '🔗' },
+];
+
+const THEME_BY_ID = Object.fromEntries(THEMES.map(t => [t.id, t]));
+
+/* 归类用的补充词表（只用于导入时自动分类，不进学习队列） */
+const EXTRA_LEX = [
+  ['понеде́льник', 'time'], ['вторни́к', 'time'], ['среда́', 'time'], ['четве́рг', 'time'], ['пя́тница', 'time'], ['суббо́та', 'time'], ['воскресе́нье', 'time'],
+  ['весна́', 'time'], ['ле́то', 'time'], ['о́сень', 'time'], ['зима́', 'time'], ['мину́та', 'time'], ['секу́нда', 'time'], ['век', 'time'],
+  ['дере́вня', 'travel'], ['метро́', 'travel'], ['такси́', 'travel'], ['велосипе́д', 'travel'], ['кора́бль', 'travel'], ['аэропо́рт', 'travel'], ['ста́нция', 'travel'], ['биле́т', 'travel'],
+  ['берег', 'geo'], ['о́стров', 'geo'], ['пусты́ня', 'geo'], ['доли́на', 'geo'], ['руче́й', 'geo'], ['вулка́н', 'geo'], ['по́ле', 'geo'], ['го́ры', 'geo'],
+  ['коро́ва', 'animal'], ['свинья́', 'animal'], ['ку́рица', 'animal'], ['сло́н', 'animal'], ['обезья́на', 'animal'], ['лиса́', 'animal'], ['ёж', 'animal'],
+  ['я́блоня', 'plant'], ['дуб', 'plant'], ['сосна́', 'plant'], ['куст', 'plant'], ['ко́рень', 'plant'], ['ве́тка', 'plant'],
+  ['шко́льник', 'school'], ['учени́к', 'school'], ['переме́на', 'school'], ['оце́нка', 'school'], ['дома́шнее зада́ние', 'school'], ['каранда́ш', 'school'], ['ластик', 'school'],
+  ['ра́дио', 'tech'], ['ка́мера', 'tech'], ['дви́гатель', 'tech'], ['электри́чество', 'tech'], ['откры́тие', 'tech'], ['иссле́дование', 'tech'],
+  ['стена́', 'build'], ['потоло́к', 'build'], ['кры́ша', 'build'], ['ле́стница', 'build'], ['лифт', 'build'], ['дворе́ц', 'build'], ['храм', 'build'], ['библиоте́ка', 'build'],
+  ['автомоби́ль', 'travel'], ['трамва́й', 'travel'], ['тролле́йбус', 'travel'], ['шоссе́', 'travel'], ['перекрёсток', 'travel'], ['светофо́р', 'travel'],
+  ['мини́стр', 'gov'], ['депута́т', 'gov'], ['посо́льство', 'gov'], ['вы́боры', 'gov'], ['партия', 'gov'], ['конститу́ция', 'gov'],
+  ['произво́дство', 'econ'], ['фа́брика', 'econ'], ['това́р', 'econ'], ['торго́вля', 'econ'], ['нало́г', 'econ'], ['креди́т', 'econ'], ['компа́ния', 'econ'], ['фирма', 'econ'],
+  ['сле́дствие', 'law'], ['адвока́т', 'law'], ['прокуро́р', 'law'], ['штраф', 'law'], ['тюрьма́', 'law'], ['свиде́тель', 'law'], ['обвине́ние', 'law'],
+  ['во́ин', 'war'], ['танк', 'war'], ['пушка', 'war'], ['пу́ля', 'war'], ['бомба', 'war'], ['фронт', 'war'], ['полк', 'war'], ['отря́д', 'war'], ['оборо́на', 'war'], ['нападе́ние', 'war'],
+  ['учи́тель', 'role'], ['ме́дсестра́', 'role'], ['продаве́ц', 'role'], ['води́тель', 'role'], ['офице́р', 'role'], ['секрета́рь', 'role'],
+  ['бежа́ть', 'action'], ['плыть', 'action'], ['лете́ть', 'action'], ['стоя́ть', 'action'], ['сиде́ть', 'action'], ['брать', 'action'], ['дава́ть', 'action'], ['писа́ть', 'action'], ['чита́ть', 'action'], ['говори́ть', 'action'], ['де́лать', 'action'], ['ви́деть', 'action'], ['слу́шать', 'action'], ['рабо́тать', 'action'], ['отдыха́ть', 'action'], ['по́мнить', 'action'], ['знать', 'action'], ['хоте́ть', 'action'], ['мочь', 'action'],
+  ['боле́знь', 'health'], ['грипп', 'health'], ['ка́шель', 'health'], ['апте́ка', 'health'], ['медици́на', 'health'], ['пла́вание', 'health'], ['бег', 'health'], ['здоро́вый', 'health'],
+  ['космона́втика', 'cosmos'], ['орби́та', 'cosmos'], ['телеско́п', 'cosmos'], ['астроно́м', 'cosmos'], ['гала́ктика', 'cosmos'],
+  ['за́втрак', 'food'], ['обе́д', 'food'], ['у́жин', 'food'], ['хлеб', 'food'], ['сыр', 'food'], ['яйцо́', 'food'], ['са́хар', 'food'], ['соль', 'food'], ['таре́лка', 'food'],
+  ['стул', 'house'], ['дива́н', 'house'], ['крова́ть', 'house'], ['шкаф', 'house'], ['ла́мпа', 'house'], ['зеркало', 'house'], ['одея́ло', 'house'],
+];
+
+/* 词根 / 词缀兜底规则（小写、去重音后匹配） */
+const RULES = [
+  [/географ|земл|рек[аиу]|мор[ея]|озер|пол[ея]|лес|гор[аыу]|неб|солнц|дожд|снег|ветер|погод|остров|пустын|долин|берег|вулкан|природ/, 'geo'],
+  [/растен|цвет|дерев|трав|сад|лист|роз[аы]|берёз|берез|плод|сем[яе]|гриб|корн|куст|яблон|дуб|сосн/, 'plant'],
+  [/животн|собак|кошк|птиц|рыб|лошад|медвед|волк|заяц|тигр|коров|свин|куриц|слон|обезьян|лис[аы]|ёж/, 'animal'],
+  [/косм|планет|звезд|лун[аы]|ракет|спутник|орбит|телескоп|астроном|галакт|вселени/, 'cosmos'],
+  [/школ|студент|учит|урок|экзамен|книг|тетрад|университ|класс|словар|доск|карандаш|ручк|задани|оценк|лекци|сесси/, 'school'],
+  [/наук|изобрет|компьютер|телефон|интернет|робот|эксперимент|программ|техник|двигател|электрич|открыти|исследован|телевизор|радио/, 'tech'],
+  [/дом|здани|квартир|комнат|окн|двер|мост|башн|музей|театр|стен|потолок|крыш|лестниц|лифт|дворец|храм|библиотек|архитект/, 'build'],
+  [/город|улиц|автобус|поезд|самолет|машин|путешеств|билет|вокзал|гостиниц|метро|такси|велосипед|корабл|пароход|аэропорт|станци|дорог|транспорт|трамвай|шоссе/, 'travel'],
+  [/государств|правительств|президент|страна|народ|политик|родин|флаг|границ|министр|депутат|посольств|выбор|парти|конституц/, 'gov'],
+  [/эконом|деньг|рынок|банк|работ|зарплат|цен[аы]|магазин|покупк|бизнес|производств|завод|фабрик|товар|торговл|налог|кредит|компани|фирм/, 'econ'],
+  [/закон|прав[оа]|суд|полици|преступлен|договор|наказан|адвокат|прокурор|штраф|тюрьм|свидетель|обвинен/, 'law'],
+  [/войн|арми|солдат|бой|оружи|побед|враг|генерал|мир|воин|танк|пушк|пул[яи]|бомб|фронт|полк|отряд|оборон|нападен/, 'war'],
+  [/человек|друг|семь|отец|мать|сын|дочь|врач|инженер|рабоч|учител|повар|продавц|водител|офицер|директор|секретар|медсестр/, 'role'],
+  [/боле|здоров|лекарств|спорт|футбол|больниц|температур|болезн|грипп|кашел|аптек|медицин|плаван/, 'health'],
+  [/врем|час|день|год|месяц|недел|утр|вечер|ноч|сегодня|завтра|вчера|понед|вторн|сред[аы]|четверг|пятниц|суббот|воскресен|весн|лет[оа]|осен|зим|минут|секунд|век/, 'time'],
+  [/суп|сок|соус|уксус|капуст|ананас|вод[аы]|банан|кафе|молок|салат|чай|овощ|кухн|борщ|щи|кофе|пиво|завтрак|обед|ужин|мяс|рыб|фрукт|апельсин|огурец|помидор|яблок|груш/, 'food'],
+  [/стол|стул|шкаф|диван|кроват|ламп|стакан|нож|полк[аи]|карт[аы]|часы|плать|шапк|сумк|зеркал|одеял/, 'house'],
+  [/идти|беж|говор|чита|писа|дела|виде|слуша|работа|отдыха|плы|лете|еха|сто[яи]|сиде|лежа|встава|брать|дава|смотре|дума|помн|знать|хоте|моч|жить|спать|пить|петь|игра|учи|жив|верн/, 'action'],
+];
+
+</script>
+<script>
+/* 《大学俄语（东方）1》词汇表 · 名词 / 形容词 / 副词 / 虚词
+ * 格式：[单词, 词性, 中文, 板块]
+ */
+const BOOK1 = [
+
+  // ── 13 社会角色 ──────────────────────────
+  ['ма́ма', 'сущ. ж.', '妈妈', 'role'],
+  ['па́па', 'сущ. м.', '爸爸', 'role'],
+  ['Э́мма', '专名', '埃玛（人名）', 'role'],
+  ['поэ́т', 'сущ. м.', '诗人', 'role'],
+  ['писа́тель', 'сущ. м.', '作家', 'role'],
+  ['сын', 'сущ. м.', '儿子', 'role'],
+  ['брат', 'сущ. м.', '兄，弟', 'role'],
+  ['муж', 'сущ. м.', '丈夫', 'role'],
+  ['жена́', 'сущ. ж.（复 жёны）', '妻子', 'role'],
+  ['друг', 'сущ. м.', '朋友', 'role'],
+  ['подру́га', 'сущ. ж.', '女朋友', 'role'],
+  ['внук', 'сущ. м.', '孙子；外孙', 'role'],
+  ['де́душка', 'сущ. м.', '祖父，外祖父', 'role'],
+  ['ба́бушка', 'сущ. ж.', '祖母，外祖母', 'role'],
+  ['оте́ц', 'сущ. м.（复 отцы́）', '父亲', 'role'],
+  ['мать', 'сущ. ж.（复 ма́тери）', '母亲', 'role'],
+  ['дочь', 'сущ. ж.（复 до́чери）', '女儿', 'role'],
+  ['до́чка', 'сущ. ж.', '女儿（昵称）', 'role'],
+  ['дя́дя', 'сущ. м.', '叔，伯，舅', 'role'],
+  ['тётя', 'сущ. ж.', '姨，姑，婶，舅母，阿姨', 'role'],
+  ['мужчи́на', 'сущ. м.', '男人', 'role'],
+  ['же́нщина', 'сущ. ж.', '女人', 'role'],
+  ['де́вочка', 'сущ. ж.', '女孩，小姑娘', 'role'],
+  ['де́вушка', 'сущ. ж.', '姑娘', 'role'],
+  ['ма́льчик', 'сущ. м.', '男孩', 'role'],
+  ['ю́ноша', 'сущ. м.', '男青年，青年人，少年', 'role'],
+  ['челове́к', 'сущ. м.（复 лю́ди）', '人', 'role'],
+  ['студе́нт', 'сущ. м.', '大学生', 'role'],
+  ['студе́нтка', 'сущ. ж.', '（女）大学生', 'role'],
+  ['учи́тель', 'сущ. м.（复 -я́）', '（中小学）老师', 'role'],
+  ['учи́тельница', 'сущ. ж.', '（中小学）（女）老师', 'role'],
+  ['препода́ватель', 'сущ. м.', '教师；（高等学校的）教师', 'role'],
+  ['препода́вательница', 'сущ. ж.', '（女）教师', 'role'],
+  ['учени́ца', 'сущ. ж.', '（中小学）女学生', 'role'],
+  ['худо́жник', 'сущ. м.', '艺术家，画家', 'role'],
+  ['музыка́нт', 'сущ. м.', '音乐家', 'role'],
+  ['компози́тор', 'сущ. м.', '作曲家', 'role'],
+  ['арти́ст', 'сущ. м.', '演员', 'role'],
+  ['перево́дчик', 'сущ. м.', '翻译（员）', 'role'],
+  ['журнали́ст', 'сущ. м.', '新闻记者，新闻工作者', 'role'],
+  ['врач', 'сущ. м.', '医生', 'role'],
+  ['до́ктор', 'сущ. м.（复 -а́）', '医生；博士', 'role'],
+  ['инжене́р', 'сущ. м.', '工程师', 'role'],
+  ['по́вар', 'сущ. м.（复 -а́）', '厨师', 'role'],
+  ['рабо́чий', '名/形', '工人；工人的', 'role'],
+  ['колле́га', '名（阳及阴）', '同事；（高校）同学', 'role'],
+  ['това́рищ', 'сущ. м.', '同事，同学，同志', 'role'],
+  ['гость', 'сущ. м.', '客人', 'role'],
+  ['сосе́д', 'сущ. м.（复 -и）', '邻居；邻座的人', 'role'],
+  ['сосе́дка', 'сущ. ж.', '（女）邻居；邻座的人', 'role'],
+  ['москви́ч', 'сущ. м.（复 -и́）', '莫斯科人', 'role'],
+  ['москви́чка', 'сущ. ж.', '（女）莫斯科人', 'role'],
+  ['кита́ец', 'сущ. м.（-та́йца）', '中国人', 'role'],
+  ['профе́ссор', 'сущ. м.（复 -а́）', '教授', 'role'],
+  ['дире́ктор', 'сущ. м.（复 -а́）', '院长；经理；主任', 'role'],
+  ['аспира́нтка', 'сущ. ж.', '（副博士）女研究生', 'role'],
+  ['геро́й', 'сущ. м.', '英雄；主人公，男主角', 'role'],
+  ['роди́тели', 'сущ. мн.', '父母', 'role'],
+  ['де́ти', 'сущ. мн.', '孩子们', 'role'],
+  ['ребя́та', 'сущ. мн.', '小伙子们；同学们，伙伴们', 'role'],
+  ['семья́', 'сущ. ж.（复 се́мьи）', '家庭，一家人', 'role'],
+  ['и́мя', 'сущ. ср.（复 имена́）', '名字', 'role'],
+
+  // ── 15 身心健康 ──────────────────────────
+  ['голова́', 'сущ. ж.（复 го́ловы）', '头；头脑', 'health'],
+  ['глаз', 'сущ. м.（复 -а́）', '眼睛', 'health'],
+  ['рука́', 'сущ. ж.', '手，臂', 'health'],
+  ['нога́', 'сущ. ж.', '脚，腿', 'health'],
+  ['рот', 'сущ. м.（复 рты）', '口，嘴', 'health'],
+  ['нос', 'сущ. м.（复 -ы）', '鼻子', 'health'],
+  ['у́хо', 'сущ. ср.', '耳朵', 'health'],
+  ['здо́ровье', 'сущ. ср.', '身体；健康', 'health'],
+  ['больни́ца', 'сущ. ж.', '医院', 'health'],
+  ['о́тдых', 'сущ. м.', '休息', 'health'],
+  ['жизнь', 'сущ. ж.', '生命；生活', 'health'],
+  ['любо́вь', 'сущ. ж.', '爱，爱情', 'health'],
+  ['спорт', 'сущ. м.', '体育运动', 'health'],
+  ['футбо́л', 'сущ. м.', '足球（运动）', 'health'],
+  ['баскетбо́л', 'сущ. м.', '篮球（运动）', 'health'],
+  ['волейбо́л', 'сущ. м.', '排球（运动）', 'health'],
+  ['те́ннис', 'сущ. м.', '网球（运动）', 'health'],
+  ['ша́хматы', 'сущ. мн.', '国际象棋，象棋', 'health'],
+
+  // ── 16 时间日期 ──────────────────────────
+  ['вре́мя', 'сущ. ср.（复 времена́）', '时间；时期，时代；季节', 'time'],
+  ['час', 'сущ. м.（复 часы́）', '小时，钟头', 'time'],
+  ['год', 'сущ. м.', '年，一年；年代；岁数', 'time'],
+  ['ме́сяц', 'сущ. м.', '月，月份；月亮', 'time'],
+  ['неде́ля', 'сущ. ж.', '星期，周', 'time'],
+  ['день', 'сущ. м.（复 дни）', '昼，白天；日，天', 'time'],
+  ['ночь', 'сущ. ж.', '夜', 'time'],
+  ['у́тро', 'сущ. ср.', '早晨', 'time'],
+  ['ве́чер', 'сущ. м.（复 -а́）', '晚上；晚会', 'time'],
+  ['пра́здник', 'сущ. м.', '节日；假日；纪念日', 'time'],
+  ['де́тство', 'сущ. ср.', '童年', 'time'],
+  ['понеде́льник', 'сущ. м.', '星期一', 'time'],
+  ['вто́рник', 'сущ. м.', '星期二', 'time'],
+  ['среда́', 'сущ. ж.（四格 сре́ду，复 сре́ды）', '星期三', 'time'],
+  ['четве́рг', 'сущ. м.（复 -и́）', '星期四', 'time'],
+  ['пя́тница', 'сущ. ж.', '星期五', 'time'],
+  ['суббо́та', 'сущ. ж.', '星期六', 'time'],
+  ['воскресе́нье', 'сущ. ср.', '星期天', 'time'],
+  ['янва́рь', 'сущ. м.（复 -и́）', '一月', 'time'],
+  ['февра́ль', 'сущ. м.（复 -и́）', '二月', 'time'],
+  ['март', 'сущ. м.', '三月', 'time'],
+  ['апре́ль', 'сущ. м.', '四月', 'time'],
+  ['май', 'сущ. м.', '五月', 'time'],
+  ['ию́нь', 'сущ. м.', '六月', 'time'],
+  ['ию́ль', 'сущ. м.', '七月', 'time'],
+  ['а́вгуст', 'сущ. м.', '八月', 'time'],
+  ['сентя́брь', 'сущ. м.（复 -и́）', '九月', 'time'],
+  ['октя́брь', 'сущ. м.（复 -и́）', '十月', 'time'],
+  ['ноя́брь', 'сущ. м.（复 -и́）', '十一月', 'time'],
+  ['дека́брь', 'сущ. м.（复 -и́）', '十二月', 'time'],
+  ['весна́', 'сущ. ж.（复 вёсны）', '春天', 'time'],
+  ['ле́то', 'сущ. ср.', '夏天', 'time'],
+  ['о́сень', 'сущ. ж.', '秋天', 'time'],
+  ['зима́', 'сущ. ж.（四格 зи́му，复 зи́мы）', '冬天', 'time'],
+  ['сего́дня', 'нар.', '今天', 'time'],
+  ['за́втра', 'нар.', '明天', 'time'],
+  ['вчера́', 'нар.', '昨天', 'time'],
+  ['послеза́втра', 'нар.', '后天', 'time'],
+  ['сейча́с', 'нар.', '现在，目前；马上，立刻', 'time'],
+  ['тепе́рь', 'нар.', '现在', 'time'],
+  ['у́тром', 'нар.', '在早晨', 'time'],
+  ['днём', 'нар.', '（在）白天', 'time'],
+  ['ве́чером', 'нар.', '在晚上', 'time'],
+  ['ле́том', 'нар.', '（在）夏天', 'time'],
+  ['ра́но', 'нар.', '早，很早；还早', 'time'],
+  ['по́здно', 'нар.', '晚，迟', 'time'],
+  ['давно́', 'нар.', '很久，早就', 'time'],
+  ['ра́ньше', 'нар.', '以前', 'time'],
+  ['неда́вно', 'нар.', '不久以前，刚刚', 'time'],
+  ['пото́м', 'нар.', '然后，以后，后来', 'time'],
+  ['ско́ро', 'нар.', '快，很快；不久以后', 'time'],
+  ['всегда́', 'нар.', '永远；总是', 'time'],
+  ['иногда́', 'нар.', '有时', 'time'],
+  ['ча́сто', 'нар.', '经常', 'time'],
+  ['обы́чно', 'нар.', '平常，通常', 'time'],
+  ['сначала́', 'нар.', '首先，开始，起初', 'time'],
+
+  // ── 17 饮食起居 ──────────────────────────
+  ['суп', 'сущ. м.', '汤', 'food'],
+  ['сок', 'сущ. м.', '果汁', 'food'],
+  ['со́ус', 'сущ. м.', '调味汁', 'food'],
+  ['у́ксус', 'сущ. м.', '醋', 'food'],
+  ['капу́ста', 'сущ. ж.', '白菜', 'food'],
+  ['анана́с', 'сущ. м.', '菠萝', 'food'],
+  ['вода́', 'сущ. ж.', '水', 'food'],
+  ['бана́н', 'сущ. м.', '香蕉', 'food'],
+  ['кафе́', 'сущ. ср.（不变）', '咖啡馆，小吃店', 'food'],
+  ['молоко́', 'сущ. ср.', '牛奶', 'food'],
+  ['сала́т', 'сущ. м.', '沙拉', 'food'],
+  ['чай', 'сущ. м.', '茶；茶叶', 'food'],
+  ['о́вощи', 'сущ. мн.', '蔬菜，青菜', 'food'],
+  ['ку́хня', 'сущ. ж.', '厨房；菜肴', 'food'],
+  ['борщ', 'сущ. м.', '红甜菜汤', 'food'],
+  ['щи', 'сущ. мн.', '菜汤，白菜汤', 'food'],
+  ['ко́фе', 'сущ. м.（不变）', '咖啡', 'food'],
+  ['пи́во', 'сущ. ср.', '啤酒', 'food'],
+  ['бар', 'сущ. м.', '酒吧', 'food'],
+  ['буфе́т', 'сущ. м.', '（食堂、车站等的）小吃部；餐柜', 'food'],
+  ['за́втрак', 'сущ. м.', '早饭', 'food'],
+  ['обе́д', 'сущ. м.', '午饭', 'food'],
+  ['у́жин', 'сущ. м.', '晚饭', 'food'],
+  ['мя́со', 'сущ. ср.', '肉', 'food'],
+  ['ры́ба', 'сущ. ж.', '鱼', 'food'],
+  ['фру́кты', 'сущ. мн.', '水果', 'food'],
+  ['апельси́н', 'сущ. м.', '橙子；橙子树', 'food'],
+  ['огуре́ц', 'сущ. м.（复 -рцы́）', '黄瓜', 'food'],
+  ['помидо́р', 'сущ. м.', '西红柿', 'food'],
+  ['я́блоко', 'сущ. ср.', '苹果', 'food'],
+  ['гру́ша', 'сущ. ж.', '梨', 'food'],
+  ['столо́вая', 'сущ. ж.', '餐厅；食堂', 'food'],
+
+  // ── 18 居室器物 ──────────────────────────
+  ['стол', 'сущ. м.（复 -ы́）', '桌子', 'house'],
+  ['стул', 'сущ. м.', '椅子', 'house'],
+  ['шкаф', 'сущ. м.（复 -ы́）', '柜子', 'house'],
+  ['дива́н', 'сущ. м.', '沙发', 'house'],
+  ['крова́ть', 'сущ. ж.', '床', 'house'],
+  ['ла́мпа', 'сущ. ж.', '灯，灯泡', 'house'],
+  ['стака́н', 'сущ. м.', '杯子，玻璃杯', 'house'],
+  ['нож', 'сущ. м.', '刀', 'house'],
+  ['по́лка', 'сущ. ж.', '搁板；架子；书架', 'house'],
+  ['ка́рта', 'сущ. ж.', '地图', 'house'],
+  ['часы́', 'сущ. мн.', '钟，表', 'house'],
+  ['пла́тье', 'сущ. ср.', '连衣裙', 'house'],
+  ['ша́пка', 'сущ. ж.', '帽子', 'house'],
+  ['су́мка', 'сущ. ж.', '手提包；袋', 'house'],
+
+  // ── 5 学校教育 ───────────────────────────
+  ['шко́ла', 'сущ. ж.', '（中小）学校；学派，流派', 'school'],
+  ['класс', 'сущ. м.', '（中小学的）年级，班；教室；等级', 'school'],
+  ['уро́к', 'сущ. м.', '功课，课；教训', 'school'],
+  ['уче́бник', 'сущ. м.', '教科书，课本', 'school'],
+  ['тетра́дь', 'сущ. ж.', '本，练习本', 'school'],
+  ['ру́чка', 'сущ. ж.', '钢笔，自来水笔；小手；手柄', 'school'],
+  ['кни́га', 'сущ. ж.', '书', 'school'],
+  ['слова́рь', 'сущ. м.（复 -и́）', '词典，字典；词汇', 'school'],
+  ['бу́ква', 'сущ. ж.', '字母', 'school'],
+  ['доска́', 'сущ. ж.', '板，木板；黑板', 'school'],
+  ['библиоте́ка', 'сущ. ж.', '图书馆；私人藏书', 'school'],
+  ['аудито́рия', 'сущ. ж.', '（大学）教室；听众，观众', 'school'],
+  ['институ́т', 'сущ. м.', '学院，研究所；制度，法则', 'school'],
+  ['университе́т', 'сущ. м.', '大学', 'school'],
+  ['факульте́т', 'сущ. м.', '系，院系', 'school'],
+  ['ле́кция', 'сущ. ж.', '（大学的）讲课，讲座；讲演', 'school'],
+  ['экза́мен', 'сущ. м.', '考试；考验', 'school'],
+  ['зада́ние', 'сущ. ср.', '作业；任务', 'school'],
+  ['сочине́ние', 'сущ. ср.', '作文；作品，著作', 'school'],
+  ['те́кст', 'сущ. м.', '文，文本，课文', 'school'],
+  ['диало́г', 'сущ. м.', '对话', 'school'],
+  ['язы́к', 'сущ. м.（复 -и́）', '语言；舌头', 'school'],
+  ['учёба', 'сущ. ж.', '学习', 'school'],
+  ['заня́тие', 'сущ. ср.', '职业，工作；活动；（学校的）课', 'school'],
+  ['предме́т', 'сущ. м.', '物品；件；题目；课程', 'school'],
+  ['матема́тика', 'сущ. ж.', '数学', 'school'],
+  ['исто́рия', 'сущ. ж.', '历史，往事；故事', 'school'],
+  ['литерату́ра', 'сущ. ж.', '文学；文献，参考书', 'school'],
+  ['вопро́с', 'сущ. м.', '问题', 'school'],
+  ['гру́ппа', 'сущ. ж.', '组，群；（大学的）班级', 'school'],
+  ['сло́во', 'сущ. ср.（复 -а́）', '词，单词；话语', 'school'],
+  ['по-ру́сски', 'нар.', '用俄语', 'school'],
+  ['по-кита́йски', 'нар.', '用中文，用汉语', 'school'],
+  ['по-англи́йски', 'нар.', '用英语，按英国人的方式', 'school'],
+
+  // ── 6 科技发明 ───────────────────────────
+  ['телефо́н', 'сущ. м.', '电话；电话号码', 'tech'],
+  ['телеви́зор', 'сущ. м.', '电视机', 'tech'],
+  ['интерне́т', 'сущ. м.', '因特网，互联网', 'tech'],
+  ['ра́дио', 'сущ. ср.（不变）', '无线电；收音机；广播', 'tech'],
+
+  // ── 7 建筑场所 ───────────────────────────
+  ['дом', 'сущ. м.（复 -а́）', '房子；家（指住所）', 'build'],
+  ['ко́мната', 'сущ. ж.', '房间', 'build'],
+  ['окно́', 'сущ. ср.', '窗户', 'build'],
+  ['дверь', 'сущ. ж.', '门；门口', 'build'],
+  ['мост', 'сущ. м.', '桥', 'build'],
+  ['центр', 'сущ. м.', '中心，中央', 'build'],
+  ['эта́ж', 'сущ. м.（复 -жи́）', '层，楼（层）', 'build'],
+  ['вход', 'сущ. м.', '入口', 'build'],
+  ['зал', 'сущ. м.', '大厅；客厅', 'build'],
+  ['музе́й', 'сущ. м.', '博物馆', 'build'],
+  ['теа́тр', 'сущ. м.', '剧院；戏剧', 'build'],
+  ['клуб', 'сущ. м.', '俱乐部；社团', 'build'],
+  ['стадио́н', 'сущ. м.', '体育场', 'build'],
+  ['парк', 'сущ. м.', '公园；停车场，车库', 'build'],
+  ['по́чта', 'сущ. ж.', '邮局；邮件', 'build'],
+  ['общежи́тие', 'сущ. ср.', '公共宿舍', 'build'],
+  ['санато́рий', 'сущ. м.', '疗养院', 'build'],
+  ['вы́ставка', 'сущ. ж.', '展览会', 'build'],
+  ['пло́щадь', 'сущ. ж.', '广场；面积', 'build'],
+  ['стена́', 'сущ. ж.（复 сте́ны）', '墙，壁，墙壁', 'build'],
+  ['Кремль', '专名（阳）', '克里姆林宫', 'build'],
+  ['Эрмита́ж', '专名', '埃尔米塔日博物馆', 'build'],
+  ['Кра́сная пло́щадь', '专名', '红场', 'build'],
+  ['Вели́кая Кита́йская стена́', '专名', '万里长城', 'build'],
+
+  // ── 8 交通旅游 ───────────────────────────
+  ['го́род', 'сущ. м.（复 -а́）', '城市', 'travel'],
+  ['дере́вня', 'сущ. ж.', '村，村庄；农村', 'travel'],
+  ['у́лица', 'сущ. ж.', '街，街道', 'travel'],
+  ['авто́бус', 'сущ. м.', '公共汽车，大客车', 'travel'],
+  ['по́езд', 'сущ. м.（复 -а́）', '火车，列车', 'travel'],
+  ['маши́на', 'сущ. ж.', '机器；汽车', 'travel'],
+  ['такси́', 'сущ. ср.（不变）', '出租汽车', 'travel'],
+  ['метро́', 'сущ. ср.（不变）', '地铁', 'travel'],
+  ['ло́дка', 'сущ. ж.', '船', 'travel'],
+  ['вокза́л', 'сущ. м.', '火车站', 'travel'],
+  ['райо́н', 'сущ. м.', '地区，区域，区', 'travel'],
+  ['па́спорт', 'сущ. м.（复 -а́）', '护照；身份证', 'travel'],
+  ['экску́рсия', 'сущ. ж.', '游览，参观', 'travel'],
+  ['Москва́', '专名', '莫斯科', 'travel'],
+  ['Петербу́рг', '专名', '彼得堡（圣彼得堡）', 'travel'],
+  ['Шанха́й', '专名', '上海', 'travel'],
+  ['Пеки́н', '专名', '北京', 'travel'],
+  ['Ки́ев', '专名', '基辅', 'travel'],
+  ['Арба́т', '专名', '阿尔巴特街（莫斯科步行街）', 'travel'],
+
+  // ── 9 国家政府 ───────────────────────────
+  ['страна́', 'сущ. ж.（复 стра́ны）', '国家', 'gov'],
+  ['Росси́я', '专名', '俄罗斯', 'gov'],
+  ['Кита́й', '专名', '中国', 'gov'],
+
+  // ── 10 社会经济 ──────────────────────────
+  ['рабо́та', 'сущ. ж.', '工作；作品，著作', 'econ'],
+  ['де́ло', 'сущ. ср.（复 -а́）', '事情；工作，事务；事业', 'econ'],
+  ['де́ньги', 'сущ. мн.', '钱', 'econ'],
+  ['банк', 'сущ. м.', '银行', 'econ'],
+  ['ры́нок', 'сущ. м.（复 -нки）', '市场', 'econ'],
+  ['магази́н', 'сущ. м.', '商店', 'econ'],
+  ['суперма́ркет', 'сущ. м.', '超市', 'econ'],
+  ['фи́рма', 'сущ. ж.', '公司', 'econ'],
+  ['заво́д', 'сущ. м.', '工厂', 'econ'],
+  ['собра́ние', 'сущ. ср.', '会议', 'econ'],
+  ['отде́л', 'сущ. м.', '部，部门，处，科', 'econ'],
+
+  // ── 1 自然地理 ───────────────────────────
+  ['река́', 'сущ. ж.（复 ре́ки）', '河，江', 'geo'],
+  ['мо́ре', 'сущ. ср.（复 -я́）', '海', 'geo'],
+  ['о́зеро', 'сущ. ср.（复 озёра）', '湖，湖泊', 'geo'],
+  ['гора́', 'сущ. ж.（复 го́ры）', '山，山地，山区', 'geo'],
+  ['лес', 'сущ. м.（в лесу́，复 -а́）', '树林，森林', 'geo'],
+  ['по́ле', 'сущ. ср.（复 -я́）', '田野，田地；场地，场', 'geo'],
+  ['Во́лга', '专名', '伏尔加河', 'geo'],
+  ['Байка́л', '专名', '贝加尔湖', 'geo'],
+  ['Сиби́рь', '专名（阴）', '西伯利亚', 'geo'],
+
+  // ── 2 植物研究 ───────────────────────────
+  ['де́рево', 'сущ. ср.（复 дере́вья）', '树；木，木头', 'plant'],
+  ['сад', 'сущ. м.（复 -ы́）', '花园', 'plant'],
+
+  // ── 3 动物保护 ───────────────────────────
+  ['кот', 'сущ. м.', '猫', 'animal'],
+  ['ко́шка', 'сущ. ж.', '猫；母猫', 'animal'],
+  ['соба́ка', 'сущ. ж.', '狗', 'animal'],
+  ['у́тка', 'сущ. ж.', '鸭子', 'animal'],
+
+  // ── 13 太空探索 ──────────────────────────
+  ['космона́вт', 'сущ. м.', '宇航员', 'cosmos'],
+
+  // ── 23 文学艺术 ──────────────────────────
+  ['му́зыка', 'сущ. ж.', '音乐', 'art'],
+  ['пе́сня', 'сущ. ж.', '歌，歌曲', 'art'],
+  ['бале́т', 'сущ. м.', '芭蕾舞', 'art'],
+  ['о́пера', 'сущ. ж.', '歌剧；歌剧团；歌剧院', 'art'],
+  ['конце́рт', 'сущ. м.', '音乐会', 'art'],
+  ['кино́', 'сущ. ср.（不变）', '电影院；电影；电影艺术', 'art'],
+  ['фильм', 'сущ. м.', '影片', 'art'],
+  ['карти́на', 'сущ. ж.', '画，图画；情景；影片', 'art'],
+  ['портре́т', 'сущ. м.', '肖像，画像', 'art'],
+  ['фо́то', 'сущ. ср.（不变）', '照片', 'art'],
+  ['фотогра́фия', 'сущ. ж.', '摄影；照片', 'art'],
+  ['гита́ра', 'сущ. ж.', '吉他', 'art'],
+  ['скри́пка', 'сущ. ж.', '小提琴', 'art'],
+  ['рома́н', 'сущ. м.', '长篇小说；爱情', 'art'],
+  ['расска́з', 'сущ. м.', '讲述；故事；短篇小说', 'art'],
+  ['стихотворе́ние', 'сущ. ср.', '诗，一首诗', 'art'],
+  ['иску́сство', 'сущ. ср.', '艺术；技能，技艺', 'art'],
+  ['культу́ра', 'сущ. ж.', '文化；文明；（复数）农作物', 'art'],
+  ['фестива́ль', 'сущ. м.', '会演；联欢节', 'art'],
+  ['кинофестива́ль', 'сущ. м.', '电影节', 'art'],
+  ['хор', 'сущ. м.（复 -ы́）', '合唱；合唱团', 'art'],
+  ['газе́та', 'сущ. ж.', '报纸', 'art'],
+  ['журна́л', 'сущ. м.', '杂志；记录簿；工作日志', 'art'],
+  ['письмо́', 'сущ. ср.（复 пи́сьма）', '信，书信；书写，文字', 'art'],
+
+  // ── 19 性质状态 ──────────────────────────
+  ['краси́вый', 'прил.', '美丽的，好看的', 'qual'],
+  ['большо́й', 'прил.', '大的，广的', 'qual'],
+  ['ма́ленький', 'прил.', '小的，矮的', 'qual'],
+  ['небольшо́й', 'прил.', '不大的', 'qual'],
+  ['высо́кий', 'прил.', '高的；高超的，高尚的', 'qual'],
+  ['но́вый', 'прил.', '新的', 'qual'],
+  ['ста́рый', 'прил.', '旧的；老的', 'qual'],
+  ['молодо́й', 'прил.', '年轻的；新的', 'qual'],
+  ['дре́вний', 'прил.', '古老的，古代的', 'qual'],
+  ['све́жий', 'прил.', '新鲜的，新的', 'qual'],
+  ['горя́чий', 'прил.', '热的，热烈的；急性的', 'qual'],
+  ['ти́хий', 'прил.', '安静的；低声的；平静的', 'qual'],
+  ['гро́мкий', 'прил.', '大声的，响亮的', 'qual'],
+  ['хоро́ший', 'прил.', '好的，很好的；美丽的', 'qual'],
+  ['плохо́й', 'прил.', '坏的，不好的', 'qual'],
+  ['до́брый', 'прил.', '善良的；好的', 'qual'],
+  ['све́тлый', 'прил.', '明亮的', 'qual'],
+  ['тёмный', 'прил.', '暗的，深色的', 'qual'],
+  ['интере́сный', 'прил.', '有趣的，有意思的', 'qual'],
+  ['изве́стный', 'прил.', '著名的', 'qual'],
+  ['знамени́тый', 'прил.', '著名的', 'qual'],
+  ['вели́кий', 'прил.', '伟大的；非常大的', 'qual'],
+  ['стро́гий', 'прил.', '严厉的，严格的', 'qual'],
+  ['сре́дний', 'прил.', '中间的，中等的；平均的', 'qual'],
+  ['це́лый', 'прил.', '整个的，完整的', 'qual'],
+  ['ра́зный', 'прил.', '不同的，各种各样的', 'qual'],
+  ['друго́й', 'прил.', '别的；不同的', 'qual'],
+  ['люби́мый', 'прил.', '喜爱的；亲爱的，敬爱的', 'qual'],
+  ['дорого́й', 'прил.', '贵重的；亲爱的', 'qual'],
+  ['родно́й', 'прил.', '亲的，亲生的；家乡的；亲爱的', 'qual'],
+  ['весёлый', 'прил.', '快乐的，愉快的，有趣的', 'qual'],
+  ['счастли́вый', 'прил.', '幸福的；幸运的', 'qual'],
+  ['свобо́дный', 'прил.', '自由的；空闲的；流利的', 'qual'],
+  ['совреме́нный', 'прил.', '现代的，当代的；同时代的', 'qual'],
+  ['пожило́й', 'прил.', '上年纪的，已过中年的', 'qual'],
+  ['ста́рший', 'прил.', '年长的；上级的，高一级的', 'qual'],
+  ['мла́дший', 'прил.', '年纪较小的；低一级的', 'qual'],
+  ['нача́льный', 'прил.', '初级的，初等的', 'qual'],
+  ['выходно́й', 'прил.', '休息的，休假的', 'qual'],
+  ['дома́шний', 'прил.', '家庭的', 'qual'],
+  ['шко́льный', 'прил.', '（中小）学校的，（中小）学生的', 'qual'],
+  ['студе́нческий', 'прил.', '大学生的', 'qual'],
+  ['университе́тский', 'прил.', '大学的', 'qual'],
+  ['городско́й', 'прил.', '城市的，市立的', 'qual'],
+  ['де́тский', 'прил.', '儿童的，儿童般的', 'qual'],
+  ['истори́ческий', 'прил.', '历史的', 'qual'],
+  ['худо́жественный', 'прил.', '艺术的，美术的', 'qual'],
+  ['филологи́ческий', 'прил.', '语文的', 'qual'],
+  ['моско́вский', 'прил.', '莫斯科的', 'qual'],
+  ['пеки́нский', 'прил.', '北京的', 'qual'],
+  ['кита́йский', 'прил.', '中国的，中国人的', 'qual'],
+  ['ру́сский', 'прил./名', '俄罗斯的；俄罗斯人', 'qual'],
+  ['англи́йский', 'прил.', '英国的；英语的', 'qual'],
+  ['францу́зский', 'прил.', '法国的', 'qual'],
+  ['иностра́нный', 'прил.', '外国的；对外的', 'qual'],
+  ['междунаро́дный', 'прил.', '国际的', 'qual'],
+  ['ру́сско-кита́йский', 'прил.', '俄汉的，俄中的', 'qual'],
+  ['кита́йско-ру́сский', 'прил.', '汉俄的，中俄的', 'qual'],
+  ['кра́сный', 'прил.', '红的，红色的', 'qual'],
+  ['си́ний', 'прил.', '蓝色的', 'qual'],
+  ['кни́жный', 'прил.', '书的，书本上的', 'qual'],
+  ['чита́льный', 'прил.', '阅读用的', 'qual'],
+  ['рад', '短尾形容词', '（用作谓语）高兴', 'qual'],
+  ['хорошо́', 'нар.', '好；好好地；[语气]好，好吧', 'qual'],
+  ['пло́хо', 'нар.', '不好，坏；不舒服，难受', 'qual'],
+  ['прекра́сно', 'нар.', '非常好', 'qual'],
+  ['непло́хо', 'нар.', '不错，不坏', 'qual'],
+  ['замеча́тельно', 'нар.', '出色地，特别好', 'qual'],
+  ['здо́рово', 'нар.', '真好，真棒，了不起', 'qual'],
+  ['о́чень', 'нар.', '很，非常', 'qual'],
+  ['ти́хо', 'нар.', '安静地；低声地；安静', 'qual'],
+  ['бы́стро', 'нар.', '快地，快速地', 'qual'],
+  ['чи́сто', 'нар.', '干净地，纯正地；干净', 'qual'],
+  ['светло́', 'нар.', '明亮地；亮，明亮', 'qual'],
+  ['ую́тно', 'нар.', '舒适地，安逸地；舒适', 'qual'],
+  ['серьёзно', 'нар.', '严肃地，认真地', 'qual'],
+  ['прия́тно', 'нар.', '高兴，愉快', 'qual'],
+  ['вку́сно', 'нар.', '好吃，可口', 'qual'],
+  ['поня́тно', 'нар.', '清楚地；明白，清楚', 'qual'],
+  ['ви́дно', '谓语副词', '显然；看来，看得出', 'qual'],
+  ['вме́сте', 'нар.', '共同，一起', 'qual'],
+  ['обяза́тельно', 'нар.', '一定，务必', 'qual'],
+  ['так', 'нар.', '这样，如此；那样', 'qual'],
+
+  // ── 20 方位空间 ──────────────────────────
+  ['где', 'нар.', '在什么地方，在哪里', 'space'],
+  ['куда́', 'нар.', '往哪儿，到哪儿', 'space'],
+  ['отку́да', 'нар.', '从哪里', 'space'],
+  ['здесь', 'нар.', '在这里', 'space'],
+  ['тут', 'нар.', '（在）这里', 'space'],
+  ['там', 'нар.', '（在）那里', 'space'],
+  ['сюда́', 'нар.', '到这里，往这里', 'space'],
+  ['туда́', 'нар.', '去那里，往那里', 'space'],
+  ['сле́ва', 'нар.', '在左边；从左边', 'space'],
+  ['спра́ва', 'нар.', '在右边；从右边', 'space'],
+  ['напро́тив', 'нар./前', '对面；相反；在……对面', 'space'],
+  ['о́коло', '前（接二格）', '在……旁边，附近；大约', 'space'],
+  ['до́ма', 'нар.', '在家里', 'space'],
+  ['домо́й', 'нар.', '往家里，回家', 'space'],
+  ['ме́сто', 'сущ. ср.（复 -а́）', '地方，地点；座位', 'space'],
+
+  // ── 21 数量数字 ──────────────────────────
+  ['оди́н', '数', '一', 'num'],
+  ['два', '数', '二', 'num'],
+  ['три', '数', '三', 'num'],
+  ['четы́ре', '数', '四', 'num'],
+  ['пе́рвый', '数', '第一', 'num'],
+  ['второ́й', '数', '第二', 'num'],
+  ['тре́тий', '数', '第三', 'num'],
+  ['четвёртый', '数', '第四', 'num'],
+  ['ско́лько', '代/副', '（接复二格）多少；多么', 'num'],
+  ['мно́го', '副/数', '多，很多', 'num'],
+  ['ма́ло', '副/数', '少，不多', 'num'],
+  ['немно́го', '副', '不多，一些，一点儿；稍微', 'num'],
+  ['раз', 'сущ. м.', '次，回；倍；有一次', 'num'],
+  ['па́ра', 'сущ. ж.', '双，对；（高校连上的）两节课', 'num'],
+
+  // ── 22 问候交际 ──────────────────────────
+  ['здра́вствуй(-те)', '叹/动词', '你（您，你们）好', 'greet'],
+  ['приве́т', 'сущ. м.', '问候，致意；（用作问候）你好', 'greet'],
+  ['спаси́бо', '语气', '谢谢', 'greet'],
+  ['пожа́луйста', '语气', '请；别客气', 'greet'],
+  ['извини́(-те)', '动词', '对不起，抱歉', 'greet'],
+  ['скажи́(те)', '动词', '请问', 'greet'],
+  ['До свида́ния!', '短语', '再见！', 'greet'],
+  ['До́брый день!', '短语', '中午好！下午好！日安！', 'greet'],
+  ['До́брое у́тро!', '短语', '早上好！上午好！早安！', 'greet'],
+  ['До́брый ве́чер!', '短语', '晚上好！', 'greet'],
+
+  // ── 24 语法虚词 ──────────────────────────
+  ['э́то', '代', '这是', 'func'],
+  ['я', '代', '我', 'func'],
+  ['ты', '代', '你', 'func'],
+  ['мы', '代', '我们', 'func'],
+  ['вы', '代', '你们；您', 'func'],
+  ['он', '代', '他，它', 'func'],
+  ['она́', '代', '她，它', 'func'],
+  ['оно́', '代', '它', 'func'],
+  ['они́', '代', '他（她，它）们', 'func'],
+  ['кто', '代', '谁', 'func'],
+  ['что', '代', '什么', 'func'],
+  ['чей', '代', '谁的', 'func'],
+  ['кото́рый', '代/关联词', '第几；这个，那个', 'func'],
+  ['э́тот', '代', '这个，这', 'func'],
+  ['весь', '代', '全部，整个；全体，一切', 'func'],
+  ['свой', '代', '自己的', 'func'],
+  ['мой', '代', '我的', 'func'],
+  ['твой', '代', '你的', 'func'],
+  ['наш', '代', '我们的', 'func'],
+  ['ваш', '代', '你们的；您的', 'func'],
+  ['его́', '代', '他的；它的', 'func'],
+  ['её', '代', '她的；它的', 'func'],
+  ['их', '代', '他（她，它）们的', 'func'],
+  ['тако́й', '代', '这样的，那样的', 'func'],
+  ['и', '连', '和', 'func'],
+  ['а', '连', '而，却', 'func'],
+  ['но', '连', '但是，可是，然而', 'func'],
+  ['и́ли', '连', '或者，还是', 'func'],
+  ['потому́ что', '连', '因为', 'func'],
+  ['не то́лько…, но и…', '连', '不仅……，而且……', 'func'],
+  ['не', '语气', '不，不是；没；不要', 'func'],
+  ['нет', '语气', '不，不是，没有', 'func'],
+  ['да', '语气', '是的', 'func'],
+  ['ли', '语气', '是否，吗', 'func'],
+  ['вот', '语气', '这就是，你看', 'func'],
+  ['ну', '叹/语气', '（催促）喂，好吧；那么', 'func'],
+  ['то́же', '副', '也，同样', 'func'],
+  ['ещё', '副', '还，再，又', 'func'],
+  ['уже́', '副', '已经', 'func'],
+  ['то́лько', '语气', '仅仅，只有；刚刚', 'func'],
+  ['как', '副', '怎样，如何；多么', 'func'],
+  ['почему́', '副', '为什么', 'func'],
+  ['ка́ждый', '代', '每个，每', 'func'],
+  ['в', '前', '在……里面', 'func'],
+  ['на', '前', '在……上面', 'func'],
+  ['о', '前', '关于', 'func'],
+  ['у', '前', '在……旁边；……有', 'func'],
+  ['из', '前（接二格）', '自……，从……，从……里', 'func'],
+  ['от', '前（接二格）', '从……，由……；离……', 'func'],
+  ['с', '前（接二格/五格）', '从……；和……', 'func'],
+  ['до', '前（接二格）', '……之前', 'func'],
+  ['для', '前（接二格）', '为了；给', 'func'],
+  ['кро́ме того́', '短语', '此外，除此以外，还', 'func'],
+];
+
+</script>
+<script>
+/* 《大学俄语（东方）1》词汇 · 第二批（名词/形容词/副词/数词/虚词） */
+const BOOK1B = [
+
+  // ── 21 数量数字 ──────────────────────────
+  ['пять', '数', '五', 'num'],
+  ['шесть', '数', '六', 'num'],
+  ['семь', '数', '七', 'num'],
+  ['во́семь', '数', '八', 'num'],
+  ['де́вять', '数', '九', 'num'],
+  ['де́сять', '数', '十', 'num'],
+  ['оди́ннадцать', '数', '十一', 'num'],
+  ['двена́дцать', '数', '十二', 'num'],
+  ['трина́дцать', '数', '十三', 'num'],
+  ['четы́рнадцать', '数', '十四', 'num'],
+  ['пятна́дцать', '数', '十五', 'num'],
+  ['шестна́дцать', '数', '十六', 'num'],
+  ['семна́дцать', '数', '十七', 'num'],
+  ['восемна́дцать', '数', '十八', 'num'],
+  ['девятна́дцать', '数', '十九', 'num'],
+  ['два́дцать', '数', '二十', 'num'],
+  ['три́дцать', '数', '三十', 'num'],
+  ['со́рок', '数', '四十', 'num'],
+  ['пятьдеся́т', '数', '五十', 'num'],
+  ['шестьдеся́т', '数', '六十', 'num'],
+  ['се́мьдесят', '数', '七十', 'num'],
+  ['во́семьдесят', '数', '八十', 'num'],
+  ['девяно́сто', '数', '九十', 'num'],
+  ['сто', '数', '一百', 'num'],
+  ['ты́сяча', '数', '一千', 'num'],
+  ['не́сколько', '代/副', '几个，一些；一点儿', 'num'],
+  ['пя́тый', '数', '第五', 'num'],
+  ['шесто́й', '数', '第六', 'num'],
+  ['деся́тый', '数', '第十', 'num'],
+
+  // ── 10 社会经济 ──────────────────────────
+  ['рубль', 'сущ. м.（-я́）', '卢布（俄罗斯货币单位）', 'econ'],
+  ['юа́нь', 'сущ. м.（-я）', '（人民币）元', 'econ'],
+  ['экономи́ст', 'сущ. м.', '经济学家，经济师', 'econ'],
+
+  // ── 5 学校教育 ───────────────────────────
+  ['МГУ', '缩写', '莫斯科国立大学', 'school'],
+  ['МГТУ', '缩写', '莫斯科鲍曼国立技术大学', 'school'],
+  ['математи́ческий', 'прил.', '数学的', 'school'],
+  ['физи́ческий', 'прил.', '物理的；身体的，体力的', 'school'],
+  ['уче́бный', 'прил.', '教学的；教练的', 'school'],
+  ['фи́зика', 'сущ. ж.', '物理', 'school'],
+  ['хи́мия', 'сущ. ж.', '化学', 'school'],
+  ['зада́ча', 'сущ. ж.', '任务；习题', 'school'],
+  ['оконча́ние', 'сущ. ср.', '完成，结束；毕业；词尾', 'school'],
+  ['кани́кулы', 'сущ. мн.', '（学校的）假期，假', 'school'],
+
+  // ── 13 社会角色 ──────────────────────────
+  ['иностра́нец', 'сущ. м.（-нца）', '外国人', 'role'],
+  ['студе́нт-иностра́нец', 'сущ. м.', '留学生', 'role'],
+  ['аспира́нт', 'сущ. м.', '（副博士）研究生', 'role'],
+  ['продавщи́ца', 'сущ. ж.', '（女）售货员', 'role'],
+  ['медсестра́', 'сущ. ж.', '护士', 'role'],
+  ['шко́льник', 'сущ. м.', '（中小学）学生', 'role'],
+  ['учени́к', 'сущ. м.（-а́）', '（中小学）学生', 'role'],
+  ['матема́тик', 'сущ. м.', '数学家；数学老师', 'role'],
+  ['знамени́тость', 'сущ. ж.', '名望，名声；名人', 'role'],
+  ['диплома́т', 'сущ. м.', '外交官，外交家', 'role'],
+  ['профе́ссия', 'сущ. ж.', '职业，专业，本行', 'role'],
+
+  // ── 19 性质状态 ──────────────────────────
+  ['широ́кий', 'прил.', '宽的，宽阔的', 'qual'],
+  ['госуда́рственный', 'прил.', '国家的，国立的，国有的', 'qual'],
+  ['о́пытный', 'прил.', '有经验的', 'qual'],
+  ['япо́нский', 'прил.', '日本的', 'qual'],
+  ['спорти́вный', 'прил.', '体育的，运动的', 'qual'],
+  ['гла́вный', 'прил.', '主要的，总的', 'qual'],
+  ['мо́дный', 'прил.', '时髦的，时尚的，流行的', 'qual'],
+  ['сло́жный', 'прил.', '复杂的；复合的', 'qual'],
+  ['обы́чный', 'прил.', '普通的，平常的', 'qual'],
+  ['техни́ческий', 'прил.', '技术的', 'qual'],
+  ['одиннадцатиле́тний', 'прил.', '十一岁的', 'qual'],
+  ['детекти́вный', 'прил.', '侦探的', 'qual'],
+  ['си́льно', 'нар.', '使劲地，有力地；非常', 'qual'],
+  ['интере́сно', 'нар.', '有趣地；很有意思', 'qual'],
+  ['мо́лодо', 'нар.', '年轻', 'qual'],
+  ['де́йстви́тельно', 'нар.', '的确，确实', 'qual'],
+  ['тяжело́', 'нар.', '重；觉得困难，吃力；痛苦', 'qual'],
+  ['почти́', 'нар.', '几乎，差不多', 'qual'],
+
+  // ── 16 时间日期 ──────────────────────────
+  ['тогда́', 'нар.', '那时；那么，那就', 'time'],
+  ['нача́ло', 'сущ. ср.', '开始；起点；初', 'time'],
+  ['рожде́ние', 'сущ. ср.', '出生', 'time'],
+  ['пора́', 'сущ. ж.（-ы，四格 по́ру）', '时候，时期；季节', 'time'],
+  ['одна́жды', 'нар.', '有一次；有一天', 'time'],
+  ['до́лго', 'нар.', '长久地，长时间地', 'time'],
+
+  // ── 7 建筑场所 ───────────────────────────
+  ['ко́рпус', 'сущ. м.（复 -а́）', '外壳；楼；语料库', 'build'],
+  ['кабине́т', 'сущ. м.', '办公室；书房；研究室', 'build'],
+  ['спорти́вный зал (спортза́л)', '短语', '体育馆', 'build'],
+  ['коридо́р', 'сущ. м.', '走廊', 'build'],
+
+  // ── 8 交通旅游 ───────────────────────────
+  ['биле́т', 'сущ. м.', '票；证', 'travel'],
+  ['доро́га', 'сущ. ж.', '路，道路；旅程', 'travel'],
+  ['по доро́ге', '短语', '在路上；顺路，同路', 'travel'],
+  ['микрорайо́н', 'сущ. м.', '小区，居民小区', 'travel'],
+
+  // ── 18 居室器物 ──────────────────────────
+  ['плащ', 'сущ. м.（-а́）', '风衣；雨衣；外套', 'house'],
+  ['ю́бка', 'сущ. ж.', '裙子', 'house'],
+  ['пода́рок', 'сущ. м.（-рка）', '礼物，礼品', 'house'],
+  ['посы́лка', 'сущ. ж.', '包裹，邮包', 'house'],
+
+  // ── 15 身心健康 ──────────────────────────
+  ['усы́', 'сущ. мн.（усо́в）', '（上唇的）小胡子', 'health'],
+  ['гимна́стика', 'сущ. ж.', '体操；锻炼', 'health'],
+  ['соревнова́ние', 'сущ. ср.', '比赛，竞赛', 'health'],
+  ['удово́льствие', 'сущ. ср.', '愉快，高兴', 'health'],
+
+  // ── 23 文学艺术 ──────────────────────────
+  ['спекта́кль', 'сущ. м.', '戏剧，戏；演出', 'art'],
+  ['антра́кт', 'сущ. м.', '幕间休息，中间休息', 'art'],
+  ['ска́зка', 'сущ. ж.', '童话，故事', 'art'],
+  ['на́дпись', 'сущ. ж.', '题词', 'art'],
+  ['по́дпись', 'сущ. ж.', '签名，签字', 'art'],
+  ['рисова́ние', 'сущ. ср.', '绘画；绘画课', 'art'],
+  ['хо́бби', 'сущ. ср.（不变）', '业余爱好', 'art'],
+  ['вид', 'сущ. м.', '项目；种类；样子；风景', 'art'],
+
+  // ── 17 饮食起居 ──────────────────────────
+  ['лапша́', 'сущ. ж.', '面条，挂面', 'food'],
+
+  // ── 22 问候交际 ──────────────────────────
+  ['С удово́льствием!', '短语', '很高兴！很乐意！', 'greet'],
+  ['пока́', 'нар./短语', '再见，回头见；暂时；当……的时候', 'greet'],
+
+  // ── 24 语法虚词 ──────────────────────────
+  ['к', '前（接三格）', '向，朝；快到……的时候', 'func'],
+  ['по', '前（接三格）', '在……上；在……里；沿着；用……', 'func'],
+  ['по́сле', '前（接二格）', '在……之后', 'func'],
+  ['ничего́', '代/短语', '还行；没什么，没关系', 'func'],
+  ['себя́', '代（себе́, о себе́）', '自己', 'func'],
+  ['сам', '代（сама́, само́, са́ми）', '自己，本人；独自', 'func'],
+  ['како́й-то', '代', '某个，有一个；不知什么样的', 'func'],
+  ['да́же', '语气', '甚至，就连', 'func'],
+  ['лишь', '语气', '只是，仅仅', 'func'],
+  ['ведь', '语气', '要知道；本来是；不是吗', 'func'],
+  ['на́до', '谓语副词', '应该，应当', 'func'],
+  ['наве́рно', '插入语', '大概，想必', 'func'],
+  ['пра́вда', 'сущ./语气', '真理；真的，的确', 'func'],
+  ['говоря́т', '插入语', '据说，听说', 'func'],
+  ['ещё бы', '短语', '当然啦，那还用说', 'func'],
+  ['и други́е (и др.)', '短语', '等，等等', 'func'],
+  ['студент-иностранец', 'сущ. м.', '留学生', 'role'],
+
+  // ── 20 方位空间 ──────────────────────────
+  ['внизу́', 'нар.', '在下面，在底下', 'space'],
+  ['везде́', 'нар.', '到处，各处', 'space'],
+];
+
+</script>
+<script>
+/* 《大学俄语（东方）1》动词 · 六个人称变位 + 过去时
+ * 格式：[不定式, 中文, 板块, [я, ты, он/она, мы, вы, они], [阳性, 阴性, 中性, 复数], 备注?]
+ */
+const VERBS1 = [
+  ['рабо́тать', '工作，劳动；（机器等）运转', 'action',
+    ['рабо́таю', 'рабо́таешь', 'рабо́тает', 'рабо́таем', 'рабо́таете', 'рабо́тают'],
+    ['рабо́тал', 'рабо́тала', 'рабо́тало', 'рабо́тали']],
+  ['писа́ть', '写', 'action',
+    ['пишу́', 'пи́шешь', 'пи́шет', 'пи́шем', 'пи́шете', 'пи́шут'],
+    ['писа́л', 'писа́ла', 'писа́ло', 'писа́ли']],
+  ['слу́шать', '听', 'action',
+    ['слу́шаю', 'слу́шаешь', 'слу́шает', 'слу́шаем', 'слу́шаете', 'слу́шают'],
+    ['слу́шал', 'слу́шала', 'слу́шало', 'слу́шали']],
+  ['отдыха́ть', '休息，休养', 'action',
+    ['отдыха́ю', 'отдыха́ешь', 'отдыха́ет', 'отдыха́ем', 'отдыха́ете', 'отдыха́ют'],
+    ['отдыха́л', 'отдыха́ла', 'отдыха́ло', 'отдыха́ли']],
+  ['де́лать', '做，进行；制作', 'action',
+    ['де́лаю', 'де́лаешь', 'де́лает', 'де́лаем', 'де́лаете', 'де́лают'],
+    ['де́лал', 'де́лала', 'де́лало', 'де́лали']],
+  ['чита́ть', '读，阅读', 'action',
+    ['чита́ю', 'чита́ешь', 'чита́ет', 'чита́ем', 'чита́ете', 'чита́ют'],
+    ['чита́л', 'чита́ла', 'чита́ло', 'чита́ли']],
+  ['знать', '知道，了解，认识', 'action',
+    ['зна́ю', 'зна́ешь', 'зна́ет', 'зна́ем', 'зна́ете', 'зна́ют'],
+    ['знал', 'зна́ла', 'зна́ло', 'зна́ли']],
+  ['пить', '喝', 'action',
+    ['пью', 'пьёшь', 'пьёт', 'пьём', 'пьёте', 'пьют'],
+    ['пил', 'пила́', 'пи́ло', 'пи́ли']],
+  ['есть', '有；吃', 'action',
+    ['ем', 'ешь', 'ест', 'еди́м', 'еди́те', 'едя́т'],
+    ['ел', 'е́ла', 'е́ло', 'е́ли'], '现在时表示"有"时第三人称常用 есть'],
+  ['обе́дать', '吃午饭', 'action',
+    ['обе́даю', 'обе́даешь', 'обе́дает', 'обе́даем', 'обе́даете', 'обе́дают'],
+    ['обе́дал', 'обе́дала', 'обе́дало', 'обе́дали']],
+  ['игра́ть', '玩，玩耍；打球；下棋；演奏；扮演', 'action',
+    ['игра́ю', 'игра́ешь', 'игра́ет', 'игра́ем', 'игра́ете', 'игра́ют'],
+    ['игра́л', 'игра́ла', 'игра́ло', 'игра́ли']],
+  ['говори́ть', '说，谈论', 'action',
+    ['говорю́', 'говори́шь', 'говори́т', 'говори́м', 'говори́те', 'говоря́т'],
+    ['говори́л', 'говори́ла', 'говори́ло', 'говори́ли']],
+  ['ду́мать', '想，思考；认为；打算', 'action',
+    ['ду́маю', 'ду́маешь', 'ду́мает', 'ду́маем', 'ду́маете', 'ду́мают'],
+    ['ду́мал', 'ду́мала', 'ду́мало', 'ду́мали']],
+  ['у́жинать', '吃晚饭', 'action',
+    ['у́жинаю', 'у́жинаешь', 'у́жинает', 'у́жинаем', 'у́жинаете', 'у́жинают'],
+    ['у́жинал', 'у́жинала', 'у́жинало', 'у́жинали']],
+  ['жить', '住，生活；活，生存', 'action',
+    ['живу́', 'живёшь', 'живёт', 'живём', 'живёте', 'живу́т'],
+    ['жил', 'жила́', 'жи́ло', 'жи́ли']],
+  ['учи́ться', '学，学习', 'action',
+    ['учу́сь', 'у́чишься', 'у́чится', 'у́чимся', 'у́читесь', 'у́чатся'],
+    ['учи́лся', 'учи́лась', 'учи́лось', 'учи́лись']],
+  ['гото́вить', '准备；做饭', 'action',
+    ['гото́влю', 'гото́вишь', 'гото́вит', 'гото́вим', 'гото́вите', 'гото́вят'],
+    ['гото́вил', 'гото́вила', 'гото́вило', 'гото́вили']],
+  ['люби́ть', '爱，喜欢', 'action',
+    ['люблю́', 'лю́бишь', 'лю́бит', 'лю́бим', 'лю́бите', 'лю́бят'],
+    ['люби́л', 'люби́ла', 'люби́ло', 'люби́ли']],
+  ['звать', '招呼，叫；把……叫作……', 'action',
+    ['зову́', 'зовёшь', 'зовёт', 'зовём', 'зовёте', 'зову́т'],
+    ['звал', 'звала́', 'зва́ло', 'зва́ли']],
+  ['смотре́ть', '看；观看，参观；翻阅', 'action',
+    ['смотрю́', 'смо́тришь', 'смо́трит', 'смо́трим', 'смо́трите', 'смо́трят'],
+    ['смотре́л', 'смотре́ла', 'смотре́ло', 'смотре́ли']],
+  ['занима́ться', '做，从事；学习，研究', 'action',
+    ['занима́юсь', 'занима́ешься', 'занима́ется', 'занима́емся', 'занима́етесь', 'занима́ются'],
+    ['занима́лся', 'занима́лась', 'занима́лось', 'занима́лись']],
+  ['идти́', '走，步行；进行', 'action',
+    ['иду́', 'идёшь', 'идёт', 'идём', 'идёте', 'иду́т'],
+    ['шёл', 'шла', 'шло', 'шли']],
+  ['е́хать', '（乘车、坐船、骑马）去，来', 'action',
+    ['е́ду', 'е́дешь', 'е́дет', 'е́дем', 'е́дете', 'е́дут'],
+    ['е́хал', 'е́хала', 'е́хало', 'е́хали']],
+  ['изуча́ть', '学习，研究', 'action',
+    ['изуча́ю', 'изуча́ешь', 'изуча́ет', 'изуча́ем', 'изуча́ете', 'изуча́ют'],
+    ['изуча́л', 'изуча́ла', 'изуча́ло', 'изуча́ли']],
+  ['учи́ть', '学，背诵；教，教导', 'action',
+    ['учу́', 'у́чишь', 'у́чит', 'у́чим', 'у́чите', 'у́чат'],
+    ['учи́л', 'учи́ла', 'учи́ло', 'учи́ли']],
+  ['разгова́ривать', '交谈', 'action',
+    ['разгова́риваю', 'разгова́риваешь', 'разгова́ривает', 'разгова́риваем', 'разгова́риваете', 'разгова́ривают'],
+    ['разгова́ривал', 'разгова́ривала', 'разгова́ривало', 'разгова́ривали']],
+  ['роди́ться', '出生；产生', 'action',
+    ['рожу́сь', 'роди́шься', 'роди́тся', 'роди́мся', 'роди́тесь', 'родя́тся'],
+    ['роди́лся', 'родила́сь', 'роди́лось', 'роди́лись']],
+  ['расска́зывать', '讲，讲述', 'action',
+    ['расска́зываю', 'расска́зываешь', 'расска́зывает', 'расска́зываем', 'расска́зываете', 'расска́зывают'],
+    ['расска́зывал', 'расска́зывала', 'расска́зывало', 'расска́зывали']],
+  ['быва́ть', '去，常去；常有', 'action',
+    ['быва́ю', 'быва́ешь', 'быва́ет', 'быва́ем', 'быва́ете', 'быва́ют'],
+    ['быва́л', 'быва́ла', 'быва́ло', 'быва́ли']],
+  ['путеше́ствовать', '旅游，旅行', 'action',
+    ['путеше́ствую', 'путеше́ствуешь', 'путеше́ствует', 'путеше́ствуем', 'путеше́ствуете', 'путеше́ствуют'],
+    ['путеше́ствовал', 'путеше́ствовала', 'путеше́ствовало', 'путеше́ствовали']],
+  ['выступа́ть', '出现；发言；表演，演出', 'action',
+    ['выступа́ю', 'выступа́ешь', 'выступа́ет', 'выступа́ем', 'выступа́ете', 'выступа́ют'],
+    ['выступа́л', 'выступа́ла', 'выступа́ло', 'выступа́ли']],
+  ['танцева́ть', '跳舞', 'action',
+    ['танцу́ю', 'танцу́ешь', 'танцу́ет', 'танцу́ем', 'танцу́ете', 'танцу́ют'],
+    ['танцева́л', 'танцева́ла', 'танцева́ло', 'танцева́ли']],
+  ['петь', '唱，歌唱', 'action',
+    ['пою́', 'поёшь', 'поёт', 'поём', 'поёте', 'пою́т'],
+    ['пел', 'пе́ла', 'пе́ло', 'пе́ли']],
+  ['рисова́ть', '画，绘画；描写', 'action',
+    ['рису́ю', 'рису́ешь', 'рису́ет', 'рису́ем', 'рису́ете', 'рису́ют'],
+    ['рисова́л', 'рисова́ла', 'рисова́ло', 'рисова́ли']],
+  ['покупа́ть', '买，购买，收买', 'action',
+    ['покупа́ю', 'покупа́ешь', 'покупа́ет', 'покупа́ем', 'покупа́ете', 'покупа́ют'],
+    ['покупа́л', 'покупа́ла', 'покупа́ло', 'покупа́ли']],
+  ['пойти́', '（сов.）开始走；走去，前往', 'action',
+    ['пойду́', 'пойдёшь', 'пойдёт', 'пойдём', 'пойдёте', 'пойду́т'],
+    ['пошёл', 'пошла́', 'пошло́', 'пошли́']],
+  ['хоте́ть', '想，想要，愿意', 'action',
+    ['хочу́', 'хо́чешь', 'хо́чет', 'хоти́м', 'хоти́те', 'хотя́т'],
+    ['хоте́л', 'хоте́ла', 'хоте́ло', 'хоте́ли']],
+  ['брать', '拿，取；借，租；买（未完成体）', 'action',
+    ['беру́', 'берёшь', 'берёт', 'берём', 'берёте', 'беру́т'],
+    ['брал', 'брала́', 'бра́ло', 'бра́ли'], '完成体：взять（возьму́, возьмёшь…）'],
+  ['находи́ться', '在，位于，处在（某种状态）', 'action',
+    ['нахожу́сь', 'нахо́дишься', 'нахо́дится', 'нахо́димся', 'нахо́дитесь', 'нахо́дятся'],
+    ['находи́лся', 'находи́лась', 'находи́лось', 'находи́лись']],
+  ['встреча́ть', '遇见；迎接；受到（未完成体）', 'action',
+    ['встреча́ю', 'встреча́ешь', 'встреча́ет', 'встреча́ем', 'встреча́ете', 'встреча́ют'],
+    ['встреча́л', 'встреча́ла', 'встреча́ло', 'встреча́ли'], '完成体：встре́тить（встре́чу, встре́тишь…）'],
+  ['гуля́ть', '散步；游玩，逛', 'action',
+    ['гуля́ю', 'гуля́ешь', 'гуля́ет', 'гуля́ем', 'гуля́ете', 'гуля́ют'],
+    ['гуля́л', 'гуля́ла', 'гуля́ло', 'гуля́ли']],
+  ['стоя́ть', '站着；立放着，竖放着', 'action',
+    ['стою́', 'стои́шь', 'стои́т', 'стои́м', 'стои́те', 'стоя́т'],
+    ['стоя́л', 'стоя́ла', 'стоя́ло', 'стоя́ли']],
+  ['сиде́ть', '坐着；待在', 'action',
+    ['сижу́', 'сиди́шь', 'сиди́т', 'сиди́м', 'сиди́те', 'сидя́т'],
+    ['сиде́л', 'сиде́ла', 'сиде́ло', 'сиде́ли']],
+  ['встава́ть', '站起来，起立；起床', 'action',
+    ['встаю́', 'встаёшь', 'встаёт', 'встаём', 'встаёте', 'встаю́т'],
+    ['встава́л', 'встава́ла', 'встава́ло', 'встава́ли']],
+  ['за́втракать', '吃早饭', 'action',
+    ['за́втракаю', 'за́втракаешь', 'за́втракает', 'за́втракаем', 'за́втракаете', 'за́втракают'],
+    ['за́втракал', 'за́втракала', 'за́втракало', 'за́втракали']],
+  ['объясня́ть', '讲解，解释', 'action',
+    ['объясня́ю', 'объясня́ешь', 'объясня́ет', 'объясня́ем', 'объясня́ете', 'объясня́ют'],
+    ['объясня́л', 'объясня́ла', 'объясня́ло', 'объясня́ли']],
+  ['отвеча́ть', '回答，回复', 'action',
+    ['отвеча́ю', 'отвеча́ешь', 'отвеча́ет', 'отвеча́ем', 'отвеча́ете', 'отвеча́ют'],
+    ['отвеча́л', 'отвеча́ла', 'отвеча́ло', 'отвеча́ли']],
+  ['возвраща́ться', '回来，返回', 'action',
+    ['возвраща́юсь', 'возвраща́ешься', 'возвраща́ется', 'возвраща́емся', 'возвраща́етесь', 'возвраща́ются'],
+    ['возвраща́лся', 'возвраща́лась', 'возвраща́лось', 'возвраща́лись']],
+  ['быть', '在；有；是', 'action',
+    ['бу́ду', 'бу́дешь', 'бу́дет', 'бу́дем', 'бу́дете', 'бу́дут'],
+    ['был', 'была́', 'бы́ло', 'бы́ли'], '现在时一般用 есть；上表是将来时'],
+  ['ви́деть', '看见；遇见', 'action',
+    ['ви́жу', 'ви́дишь', 'ви́дит', 'ви́дим', 'ви́дите', 'ви́дят'],
+    ['ви́дел', 'ви́дела', 'ви́дело', 'ви́дели']],
+  ['встреча́ться', '见面，相遇，碰见', 'action',
+    ['встреча́юсь', 'встреча́ешься', 'встреча́ется', 'встреча́емся', 'встреча́етесь', 'встреча́ются'],
+    ['встреча́лся', 'встреча́лась', 'встреча́лось', 'встреча́лись']],
+  ['ходи́ть', '（不定向）走，去，走动；穿着', 'action',
+    ['хожу́', 'хо́дишь', 'хо́дит', 'хо́дим', 'хо́дите', 'хо́дят'],
+    ['ходи́л', 'ходи́ла', 'ходи́ло', 'ходи́ли']],
+  ['фотографи́ровать', '摄影，照相', 'action',
+    ['фотографи́рую', 'фотографи́руешь', 'фотографи́рует', 'фотографи́руем', 'фотографи́руете', 'фотографи́руют'],
+    ['фотографи́ровал', 'фотографи́ровала', 'фотографи́ровало', 'фотографи́ровали']],
+  ['прие́хать', '（сов.）（乘车、马、船）来到', 'action',
+    ['прие́ду', 'прие́дешь', 'прие́дет', 'прие́дем', 'прие́дете', 'прие́дут'],
+    ['прие́хал', 'прие́хала', 'прие́хало', 'прие́хали'], '未完成体：приезжа́ть'],
+  ['приходи́ть', '来，来到（未完成体）', 'action',
+    ['прихожу́', 'прихо́дишь', 'прихо́дит', 'прихо́дим', 'прихо́дите', 'прихо́дят'],
+    ['приходи́л', 'приходи́ла', 'приходи́ло', 'приходи́ли'], '完成体：прийти́'],
+  ['проходи́ть', '走过，驶过；度过；学过', 'action',
+    ['прохожу́', 'прохо́дишь', 'прохо́дит', 'прохо́дим', 'прохо́дите', 'прохо́дят'],
+    ['проходи́л', 'проходи́ла', 'проходи́ло', 'проходи́ли'], '完成体：пройти́'],
+  ['показа́ть', '（сов.）给……看；放映；反映', 'action',
+    ['покажу́', 'пока́жешь', 'пока́жет', 'пока́жем', 'пока́жете', 'пока́жут'],
+    ['показа́л', 'показа́ла', 'показа́ло', 'показа́ли'], '未完成体：пока́зывать'],
+  ['лежа́ть', '躺；平放', 'action',
+    ['лежу́', 'лежи́шь', 'лежи́т', 'лежи́м', 'лежи́те', 'лежа́т'],
+    ['лежа́л', 'лежа́ла', 'лежа́ло', 'лежа́ли']],
+  ['висе́ть', '吊，挂，悬挂', 'action',
+    ['вишу́', 'виси́шь', 'виси́т', 'виси́м', 'виси́те', 'вися́т'],
+    ['висе́л', 'висе́ла', 'висе́ло', 'висе́ли']],
+];
+
+</script>
+<script>
+/* 《大学俄语（东方）1》动词 · 第二批变位
+ * 格式：[不定式, 中文, 板块, [я, ты, он/она, мы, вы, они], [阳, 阴, 中, 复], 备注?]
+ */
+const VERBS1B = [
+  ['изменя́ться', '改变；变样子（未完成体）', 'action',
+    ['изменя́юсь', 'изменя́ешься', 'изменя́ется', 'изменя́емся', 'изменя́етесь', 'изменя́ются'],
+    ['изменя́лся', 'изменя́лась', 'изменя́лось', 'изменя́лись'], '完成体：измени́ться（изменю́сь, изме́нишься…）'],
+  ['сто́ить', '值（多少），价钱是', 'action',
+    ['сто́ю', 'сто́ишь', 'сто́ит', 'сто́им', 'сто́ите', 'сто́ят'],
+    ['сто́ил', 'сто́ила', 'сто́ило', 'сто́или']],
+  ['преподава́ть', '教（学）；执教', 'action',
+    ['преподаю́', 'преподаёшь', 'преподаёт', 'преподаём', 'преподаёте', 'преподаю́т'],
+    ['преподава́л', 'преподава́ла', 'преподава́ло', 'преподава́ли']],
+  ['дари́ть', '赠送，给予，送给（未完成体）', 'action',
+    ['дарю́', 'да́ришь', 'да́рит', 'да́рим', 'да́рите', 'да́рят'],
+    ['дари́л', 'дари́ла', 'дари́ло', 'дари́ли'], '完成体：подари́ть'],
+  ['звони́ть', '打电话；按铃；铃响', 'action',
+    ['звоню́', 'звони́шь', 'звони́т', 'звони́м', 'звони́те', 'звоня́т'],
+    ['звони́л', 'звони́ла', 'звони́ло', 'звони́ли'], '完成体：позвони́ть'],
+  ['помога́ть', '帮助；发生作用', 'action',
+    ['помога́ю', 'помога́ешь', 'помога́ет', 'помога́ем', 'помога́ете', 'помога́ют'],
+    ['помога́л', 'помога́ла', 'помога́ло', 'помога́ли'], '完成体：помо́чь（помогу́, помо́жешь…；помо́г, помогла́）'],
+  ['мочь', '能，能够；可能', 'action',
+    ['могу́', 'мо́жешь', 'мо́жет', 'мо́жем', 'мо́жете', 'мо́гут'],
+    ['мог', 'могла́', 'могло́', 'могли́'], '完成体：смочь'],
+  ['сове́товать', '建议，出主意；劝告', 'action',
+    ['сове́тую', 'сове́туешь', 'сове́тует', 'сове́туем', 'сове́туете', 'сове́туют'],
+    ['сове́товал', 'сове́товала', 'сове́товало', 'сове́товали'], '完成体：посове́товать'],
+  ['нра́виться', '喜欢，合意', 'action',
+    ['нра́влюсь', 'нра́вишься', 'нра́вится', 'нра́вимся', 'нра́витесь', 'нра́вятся'],
+    ['нра́вился', 'нра́вилась', 'нра́вилось', 'нра́вились'], '完成体：понра́виться'],
+  ['спроси́ть', '问，打听（完成体）', 'action',
+    ['спрошу́', 'спро́сишь', 'спро́сит', 'спро́сим', 'спро́сите', 'спро́сят'],
+    ['спроси́л', 'спроси́ла', 'спроси́ло', 'спроси́ли'], '未完成体：спра́шивать'],
+  ['пла́кать', '哭，哭泣，流泪', 'action',
+    ['пла́чу', 'пла́чешь', 'пла́чет', 'пла́чем', 'пла́чете', 'пла́чут'],
+    ['пла́кал', 'пла́кала', 'пла́кало', 'пла́кали']],
+  ['обня́ть', '抱，拥抱（完成体）', 'action',
+    ['обниму́', 'обни́мешь', 'обни́мет', 'обни́мем', 'обни́мете', 'обни́мут'],
+    ['о́бнял', 'обняла́', 'обня́ло', 'обня́ли'], '未完成体：обнима́ть'],
+  ['расти́', '长，长大，成长', 'action',
+    ['расту́', 'растёшь', 'растёт', 'растём', 'растёте', 'расту́т'],
+    ['рос', 'росла́', 'росло́', 'росли́'], '完成体：вы́расти'],
+  ['стать', '成为；开始；站起（完成体）', 'action',
+    ['ста́ну', 'ста́нешь', 'ста́нет', 'ста́нем', 'ста́нете', 'ста́нут'],
+    ['стал', 'ста́ла', 'ста́ло', 'ста́ли'], '未完成体：станови́ться'],
+  ['проводи́ть', '送，伴送，送行（完成体）', 'action',
+    ['провожу́', 'прово́дишь', 'прово́дит', 'прово́дим', 'прово́дите', 'прово́дят'],
+    ['проводи́л', 'проводи́ла', 'проводи́ло', 'проводи́ли'], '未完成体：провожа́ть'],
+  ['расста́ться', '分别，离别，分手（完成体）', 'action',
+    ['расста́нусь', 'расста́нешься', 'расста́нется', 'расста́немся', 'расста́нетесь', 'расста́нутся'],
+    ['расста́лся', 'расста́лась', 'расста́лось', 'расста́лись'], '未完成体：расстава́ться'],
+  ['получи́ть', '收到，得到（完成体）', 'action',
+    ['получу́', 'полу́чишь', 'полу́чит', 'полу́чим', 'полу́чите', 'полу́чат'],
+    ['получи́л', 'получи́ла', 'получи́ло', 'получи́ли'], '未完成体：получа́ть'],
+  ['вы́глядеть', '看样子，看起来；有……气色', 'action',
+    ['вы́гляжу', 'вы́глядишь', 'вы́глядит', 'вы́глядим', 'вы́глядите', 'вы́глядят'],
+    ['вы́глядел', 'вы́глядела', 'вы́глядело', 'вы́глядели']],
+  ['пое́хать', '（乘车、船等）去，前往（完成体）', 'action',
+    ['пое́ду', 'пое́дешь', 'пое́дет', 'пое́дем', 'пое́дете', 'пое́дут'],
+    ['пое́хал', 'пое́хала', 'пое́хало', 'пое́хали']],
+  ['исполня́ться', '实现；（年龄）满', 'action',
+    ['исполня́юсь', 'исполня́ешься', 'исполня́ется', 'исполня́емся', 'исполня́етесь', 'исполня́ются'],
+    ['исполня́лся', 'исполня́лась', 'исполня́лось', 'исполня́лись'], '完成体：испо́лниться'],
+  ['скуча́ть', '感到寂寞；想念，挂念', 'action',
+    ['скуча́ю', 'скуча́ешь', 'скуча́ет', 'скуча́ем', 'скуча́ете', 'скуча́ют'],
+    ['скуча́л', 'скуча́ла', 'скуча́ло', 'скуча́ли']],
+  ['око́нчить', '结束；毕业，读完（完成体）', 'action',
+    ['око́нчу', 'око́нчишь', 'око́нчит', 'око́нчим', 'око́нчите', 'око́нчат'],
+    ['око́нчил', 'око́нчила', 'око́нчило', 'око́нчили'], '未完成体：ока́нчивать'],
+  ['знако́миться', '相识，结识；了解，熟悉', 'action',
+    ['знако́млюсь', 'знако́мишься', 'знако́мится', 'знако́мимся', 'знако́митесь', 'знако́мятся'],
+    ['знако́мился', 'знако́милась', 'знако́милось', 'знако́мились'], '完成体：познако́миться'],
+  ['реша́ть', '解答；解决；决定', 'action',
+    ['реша́ю', 'реша́ешь', 'реша́ет', 'реша́ем', 'реша́ете', 'реша́ют'],
+    ['реша́л', 'реша́ла', 'реша́ло', 'реша́ли'], '完成体：реши́ть'],
+  ['поступа́ть', '办，做；进入；加入', 'action',
+    ['поступа́ю', 'поступа́ешь', 'поступа́ет', 'поступа́ем', 'поступа́ете', 'поступа́ют'],
+    ['поступа́л', 'поступа́ла', 'поступа́ло', 'поступа́ли'], '完成体：поступи́ть'],
+  ['понима́ть', '明白，理解，懂', 'action',
+    ['понима́ю', 'понима́ешь', 'понима́ет', 'понима́ем', 'понима́ете', 'понима́ют'],
+    ['понима́л', 'понима́ла', 'понима́ло', 'понима́ли'], '完成体：поня́ть（пойму́, поймёшь…）'],
+  ['продолжа́ться', '进行；持续', 'action',
+    ['продолжа́юсь', 'продолжа́ешься', 'продолжа́ется', 'продолжа́емся', 'продолжа́етесь', 'продолжа́ются'],
+    ['продолжа́лся', 'продолжа́лась', 'продолжа́лось', 'продолжа́лись']],
+  ['увлека́ться', '爱好，酷爱', 'action',
+    ['увлека́юсь', 'увлека́ешься', 'увлека́ется', 'увлека́емся', 'увлека́етесь', 'увлека́ются'],
+    ['увлека́лся', 'увлека́лась', 'увлека́лось', 'увлека́лись'], '完成体：увле́чься'],
+  ['пла́вать', '游泳；（船）航行，乘船', 'action',
+    ['пла́ваю', 'пла́ваешь', 'пла́вает', 'пла́ваем', 'пла́ваете', 'пла́вают'],
+    ['пла́вал', 'пла́вала', 'пла́вало', 'пла́вали']],
+  ['верну́ться', '回来，回到（完成体）', 'action',
+    ['верну́сь', 'вернёшься', 'вернётся', 'вернёмся', 'вернётесь', 'верну́тся'],
+    ['верну́лся', 'верну́лась', 'верну́лось', 'верну́лись']],
+  ['горди́ться', '以……自豪，感到骄傲', 'action',
+    ['горжу́сь', 'горди́шься', 'горди́тся', 'горди́мся', 'горди́тесь', 'гордя́тся'],
+    ['горди́лся', 'горди́лась', 'горди́лось', 'горди́лись']],
+  ['заболе́ть', '生病，得病；疼起来（完成体）', 'action',
+    ['заболе́ю', 'заболе́ешь', 'заболе́ет', 'заболе́ем', 'заболе́ете', 'заболе́ют'],
+    ['заболе́л', 'заболе́ла', 'заболе́ло', 'заболе́ли'], '未完成体：заболева́ть'],
+  ['называ́ть', '起名，命名，把……叫作……', 'action',
+    ['называ́ю', 'называ́ешь', 'называ́ет', 'называ́ем', 'называ́ете', 'называ́ют'],
+    ['называ́л', 'называ́ла', 'называ́ло', 'называ́ли'], '完成体：назва́ть'],
+  ['сдава́ть', '移交；出租；放弃；考试（及格）', 'action',
+    ['сдаю́', 'сдаёшь', 'сдаёт', 'сдаём', 'сдаёте', 'сдаю́т'],
+    ['сдава́л', 'сдава́ла', 'сдава́ло', 'сдава́ли'], '完成体：сдать'],
+  ['продолжа́ть', '继续；延长', 'action',
+    ['продолжа́ю', 'продолжа́ешь', 'продолжа́ет', 'продолжа́ем', 'продолжа́ете', 'продолжа́ют'],
+    ['продолжа́л', 'продолжа́ла', 'продолжа́ло', 'продолжа́ли'], '完成体：продолжи́ть'],
+  ['случи́ться', '发生（完成体）', 'action',
+    ['случу́сь', 'случи́шься', 'случи́тся', 'случи́мся', 'случи́тесь', 'случа́тся'],
+    ['случи́лся', 'случи́лась', 'случи́лось', 'случи́лись'], '未完成体：случа́ться'],
+];
+
+</script>
+<script>
+/* 例句 + emoji · 第一批（社会角色 / 身心健康）
+ * 格式：[带重音的原词, 俄语例句, 中文]
+ * emoji：[带重音的原词, emoji]
+ */
+const EX1 = [
+  ['ма́ма', 'Ма́ма до́ма.', '妈妈在家。'],
+  ['па́па', 'Па́па на рабо́те.', '爸爸在上班。'],
+  ['Э́мма', 'Э́мма — студе́нтка.', '埃玛是大学生。'],
+  ['поэ́т', 'Он изве́стный поэ́т.', '他是著名诗人。'],
+  ['писа́тель', 'Э́тот писа́тель молодо́й.', '这位作家很年轻。'],
+  ['сын', 'У них есть сын.', '他们有个儿子。'],
+  ['брат', 'Мой брат — врач.', '我哥哥是医生。'],
+  ['муж', 'Её муж — инжене́р.', '她丈夫是工程师。'],
+  ['жена́', 'Его́ жена́ до́ма.', '他妻子在家。'],
+  ['друг', 'Он мой лу́чший друг.', '他是我最好的朋友。'],
+  ['подру́га', 'Моя́ подру́га живёт здесь.', '我女朋友住在这儿。'],
+  ['внук', 'Внук у́чится в шко́ле.', '孙子在上学。'],
+  ['де́душка', 'Де́душка чита́ет газе́ту.', '爷爷在看报纸。'],
+  ['ба́бушка', 'Ба́бушка го́товит суп.', '奶奶在做汤。'],
+  ['оте́ц', 'Мой оте́ц рабо́тает на заво́де.', '我父亲在工厂工作。'],
+  ['мать', 'Мать лю́бит свои́х дете́й.', '母亲爱自己的孩子。'],
+  ['дочь', 'Их дочь у́чится в университе́те.', '他们的女儿在大学读书。'],
+  ['до́чка', 'До́чка, иди́ сюда́!', '女儿，过来！'],
+  ['дя́дя', 'Дя́дя живёт в дере́вне.', '叔叔住在村里。'],
+  ['тётя', 'Тётя прие́хала вчера́.', '阿姨昨天来了。'],
+  ['мужчи́на', 'Э́тот мужчи́на — наш сосе́д.', '这个男人是我们的邻居。'],
+  ['же́нщина', 'Же́нщина чита́ет кни́гу.', '一个女人在看书。'],
+  ['де́вочка', 'Де́вочка игра́ет в саду́.', '小女孩在花园里玩。'],
+  ['де́вушка', 'Э́та де́вушка — моя́ сестра́.', '这个姑娘是我姐姐。'],
+  ['ма́льчик', 'Ма́льчик ест я́блоко.', '男孩在吃苹果。'],
+  ['ю́ноша', 'Ю́ноша встал и ушёл.', '年轻人站起来走了。'],
+  ['челове́к', 'Он о́чень до́брый челове́к.', '他是个很善良的人。'],
+  ['студе́нт', 'Я студе́нт пе́рвого ку́рса.', '我是一年级大学生。'],
+  ['студе́нтка', 'Она́ студе́нтка на́шего институ́та.', '她是我们学院的学生。'],
+  ['учи́тель', 'Наш учи́тель о́чень стро́гий.', '我们老师很严格。'],
+  ['учи́тельница', 'Учи́тельница объясня́ет уро́к.', '女老师在讲课。'],
+  ['препода́ватель', 'Препода́ватель входи́т в аудито́рию.', '老师走进教室。'],
+  ['препода́вательница', 'Препода́вательница ста́вит оце́нки.', '女教师在打分。'],
+  ['учени́ца', 'Учени́ца отвеча́ет хорошо́.', '女学生回答得很好。'],
+  ['худо́жник', 'Худо́жник рису́ет портре́т.', '画家在画肖像。'],
+  ['музыка́нт', 'Музыка́нт игра́ет на гита́ре.', '乐手在弹吉他。'],
+  ['компози́тор', 'Э́тот компози́тор знамени́т.', '这位作曲家很有名。'],
+  ['арти́ст', 'Арти́ст выступа́ет на сце́не.', '演员在台上表演。'],
+  ['перево́дчик', 'Перево́дчик зна́ет три языка́.', '翻译懂三种语言。'],
+  ['журнали́ст', 'Журнали́ст задаёт вопро́с.', '记者提了个问题。'],
+  ['врач', 'Врач смо́трит больно́го.', '医生给病人看病。'],
+  ['до́ктор', 'До́ктор уже́ пришёл.', '医生已经来了。'],
+  ['инжене́р', 'Он рабо́тает инжене́ром.', '他当工程师。'],
+  ['по́вар', 'По́вар гото́вит обе́д.', '厨师在做午饭。'],
+  ['рабо́чий', 'Рабо́чие стро́ят дом.', '工人们在盖房子。'],
+  ['колле́га', 'Мой колле́га о́чень у́мный.', '我同事很聪明。'],
+  ['това́рищ', 'Э́то мой ста́рый това́рищ.', '这是我的老同学。'],
+  ['гость', 'У нас сего́дня гость.', '我们今天有客人。'],
+  ['сосе́д', 'Сосе́д живёт на тре́тьем этаже́.', '邻居住在三楼。'],
+  ['сосе́дка', 'Сосе́дка гуля́ет с соба́кой.', '女邻居在遛狗。'],
+  ['москви́ч', 'Он настоя́щий москви́ч.', '他是地道的莫斯科人。'],
+  ['москви́чка', 'Она́ москви́чка.', '她是莫斯科人。'],
+  ['кита́ец', 'Он кита́ец из Пеки́на.', '他是北京人。'],
+  ['профе́ссор', 'Профе́ссор чита́ет ле́кцию.', '教授在讲课。'],
+  ['дире́ктор', 'Дире́ктор сейча́с в кабине́те.', '经理现在在办公室。'],
+  ['аспира́нтка', 'Аспира́нтка рабо́тает в библиоте́ке.', '女研究生在图书馆工作。'],
+  ['геро́й', 'Он геро́й э́того рома́на.', '他是这部小说的主人公。'],
+  ['роди́тели', 'Мои́ роди́тели живут в дере́вне.', '我父母住在农村。'],
+  ['де́ти', 'Де́ти игра́ют во дворе́.', '孩子们在院子里玩。'],
+  ['ребя́та', 'Ребя́та иду́т в кино́.', '小伙子们去看电影。'],
+  ['семья́', 'У нас больша́я семья́.', '我们家人口很多。'],
+  ['и́мя', 'Как ва́ше и́мя?', '您叫什么名字？'],
+  ['иностра́нец', 'Э́тот иностра́нец говори́т по-ру́сски.', '这个外国人会说俄语。'],
+  ['студе́нт-иностра́нец', 'Он студе́нт-иностра́нец.', '他是留学生。'],
+  ['аспира́нт', 'Аспира́нт пи́шет ста́тью.', '研究生在写论文。'],
+  ['продавщи́ца', 'Продавщи́ца пока́зывает пла́тье.', '女售货员在展示连衣裙。'],
+  ['медсестра́', 'Медсестра́ даёт лека́рство.', '护士在给药。'],
+  ['шко́льник', 'Шко́льник идёт в шко́лу.', '小学生去上学。'],
+  ['учени́к', 'Э́тот учени́к хорошо́ чита́ет.', '这个学生读得好。'],
+  ['матема́тик', 'Мой брат — матема́тик.', '我哥哥是数学老师。'],
+  ['знамени́тость', 'Он знамени́тость в го́роде.', '他在城里是名人。'],
+  ['диплома́т', 'Диплома́т рабо́тает в посо́льстве.', '外交官在大使馆工作。'],
+  ['профе́ссия', 'Кака́я у вас профе́ссия?', '您是做什么工作的？'],
+
+  ['голова́', 'У меня́ боли́т голова́.', '我头疼。'],
+  ['глаз', 'У неё краси́вые глаза́.', '她的眼睛很漂亮。'],
+  ['рука́', 'Дай мне ру́ку!', '把手给我！'],
+  ['нога́', 'У него́ боля́т но́ги.', '他腿疼。'],
+  ['рот', 'Откро́йте рот, пожа́луйста.', '请张开嘴。'],
+  ['нос', 'У соба́ки хо́лодный нос.', '狗的鼻子是凉的。'],
+  ['у́хо', 'У меня́ боли́т у́хо.', '我耳朵疼。'],
+  ['здо́ровье', 'Здоро́вье доро́же де́нег.', '健康比钱更重要。'],
+  ['больни́ца', 'Он лежи́т в больни́це.', '他住院了。'],
+  ['о́тдых', 'Нам ну́жен о́тдых.', '我们需要休息。'],
+  ['жизнь', 'Жизнь прекра́сна!', '生活真美好！'],
+  ['любо́вь', 'Э́то пе́сня о любви́.', '这是一首关于爱情的歌。'],
+  ['спорт', 'Я люблю́ спорт.', '我喜欢运动。'],
+  ['футбо́л', 'Мы игра́ем в футбо́л.', '我们在踢足球。'],
+  ['баскетбо́л', 'Он хорошо́ игра́ет в баскетбо́л.', '他篮球打得很好。'],
+  ['волейбо́л', 'Волейбо́л — моя́ люби́мая игра́.', '排球是我最喜欢的运动。'],
+  ['те́ннис', 'Она́ игра́ет в те́ннис.', '她打网球。'],
+  ['ша́хматы', 'Он игра́ет в ша́хматы с бра́том.', '他和哥哥下棋。'],
+  ['усы́', 'У де́душки седы́е усы́.', '爷爷留着白胡子。'],
+  ['гимна́стика', 'У́тром я де́лаю гимна́стику.', '早上我做体操。'],
+  ['соревнова́ние', 'За́втра бу́дет соревнова́ние.', '明天有比赛。'],
+  ['удово́льствие', 'Э́то большо́е удово́льствие.', '这是很大的乐趣。'],
+];
+
+const EMOJI1 = {
+  'ма́ма': '👩', 'па́па': '👨', 'Э́мма': '👧', 'поэ́т': '🖋', 'писа́тель': '📖',
+  'сын': '👦', 'брат': '🧑', 'муж': '🤵', 'жена́': '👰', 'друг': '🤝', 'подру́га': '👭',
+  'внук': '👶', 'де́душка': '👴', 'ба́бушка': '👵', 'оте́ц': '👨', 'мать': '👩', 'дочь': '👧',
+  'до́чка': '👧', 'дя́дя': '🧔', 'тётя': '👩', 'мужчи́на': '🧑', 'же́нщина': '👩',
+  'де́вочка': '👧', 'де́вушка': '👩', 'ма́льчик': '👦', 'ю́ноша': '🧑', 'челове́к': '🧍',
+  'студе́нт': '🎓', 'студе́нтка': '🎓', 'учи́тель': '👨‍🏫', 'учи́тельница': '👩‍🏫',
+  'препода́ватель': '👨‍🏫', 'препода́вательница': '👩‍🏫', 'учени́ца': '🎒',
+  'худо́жник': '🎨', 'музыка́нт': '🎸', 'компози́тор': '🎼', 'арти́ст': '🎭',
+  'перево́дчик': '🗣', 'журнали́ст': '📰', 'врач': '🩺', 'до́ктор': '🩺',
+  'инжене́р': '🔧', 'по́вар': '👨‍🍳', 'рабо́чий': '👷', 'колле́га': '🧑‍💼',
+  'това́рищ': '🤝', 'гость': '🚪', 'сосе́д': '🏘', 'сосе́дка': '🏘', 'москви́ч': '🏙',
+  'москви́чка': '🏙', 'кита́ец': '🇨🇳', 'профе́ссор': '👨‍🏫', 'дире́ктор': '💼',
+  'аспира́нтка': '📑', 'геро́й': '🦸', 'роди́тели': '👨‍👩‍👦', 'де́ти': '🧒',
+  'ребя́та': '🧑‍🤝‍🧑', 'семья́': '👨‍👩‍👧', 'и́мя': '🪪', 'иностра́нец': '🌍',
+  'студе́нт-иностра́нец': '🌍', 'аспира́нт': '📑', 'продавщи́ца': '🛍',
+  'медсестра́': '💉', 'шко́льник': '🎒', 'учени́к': '🎒', 'матема́тик': '📐',
+  'знамени́тость': '⭐', 'диплома́т': '🎩', 'профе́ссия': '💼',
+
+  'голова́': '🧠', 'глаз': '👁', 'рука́': '✋', 'нога́': '🦵', 'рот': '👄', 'нос': '👃',
+  'у́хо': '👂', 'здо́ровье': '💚', 'больни́ца': '🏥', 'о́тдых': '🛋', 'жизнь': '🌱',
+  'любо́вь': '❤️', 'спорт': '🏅', 'футбо́л': '⚽', 'баскетбо́л': '🏀', 'волейбо́л': '🏐',
+  'те́ннис': '🎾', 'ша́хматы': '♟', 'усы́': '👨', 'гимна́стика': '🤸',
+  'соревнова́ние': '🏆', 'удово́льствие': '😊',
+};
+
+</script>
+<script>
+/* 例句 + emoji · 第二批（时间 / 饮食 / 器物 / 数量） */
+const EX2 = [
+  ['вре́мя', 'У меня́ нет вре́мени.', '我没有时间。'],
+  ['час', 'Сейча́с два часа́.', '现在两点。'],
+  ['год', 'Ему́ два́дцать лет.', '他二十岁。'],
+  ['ме́сяц', 'Э́тот ме́сяц о́чень жа́ркий.', '这个月很热。'],
+  ['неде́ля', 'Че́рез неде́лю я прие́ду.', '一周后我来。'],
+  ['день', 'Сего́дня хоро́ший день.', '今天是个好日子。'],
+  ['ночь', 'Но́чью в го́роде ти́хо.', '夜里城里很静。'],
+  ['у́тро', 'У́тро бы́ло прохла́дное.', '早晨很凉爽。'],
+  ['ве́чер', 'Ве́чер был тёплый.', '晚上很暖和。'],
+  ['пра́здник', 'За́втра бу́дет пра́здник.', '明天是节日。'],
+  ['де́тство', 'Он по́мнит своё де́тство.', '他记得自己的童年。'],
+  ['понеде́льник', 'Сего́дня понеде́льник.', '今天是星期一。'],
+  ['вто́рник', 'За́втра вто́рник.', '明天星期二。'],
+  ['среда́', 'В сре́ду у нас уро́к.', '星期三我们有课。'],
+  ['четве́рг', 'В четве́рг я свобо́ден.', '星期四我有空。'],
+  ['пя́тница', 'В пя́тницу мы отдыха́ем.', '星期五我们休息。'],
+  ['суббо́та', 'В суббо́ту я до́ма.', '星期六我在家。'],
+  ['воскресе́нье', 'В воскресе́нье мы гуля́ем.', '星期天我们出去逛。'],
+  ['янва́рь', 'Янва́рь — пе́рвый ме́сяц го́да.', '一月是一年第一个月。'],
+  ['февра́ль', 'В феврале́ ещё хо́лодно.', '二月还很冷。'],
+  ['март', 'В ма́рте та́ет снег.', '三月雪化了。'],
+  ['апре́ль', 'В апре́ле уже́ тепло́.', '四月已经暖和了。'],
+  ['май', 'В ма́е мно́го цвето́в.', '五月有很多花。'],
+  ['ию́нь', 'В ию́не начина́ются кани́кулы.', '六月开始放假。'],
+  ['ию́ль', 'Ию́ль — са́мый жа́ркий ме́сяц.', '七月是最热的月份。'],
+  ['а́вгуст', 'В а́вгусте я е́ду домо́й.', '八月我回家。'],
+  ['сентя́брь', 'В сентябре́ начина́ется уче́ба.', '九月开学。'],
+  ['октя́брь', 'В октябре́ ча́сто идёт дождь.', '十月常下雨。'],
+  ['ноя́брь', 'В ноябре́ ужé хо́лодно.', '十一月已经冷了。'],
+  ['дека́брь', 'В декабре́ бу́дет экза́мен.', '十二月有考试。'],
+  ['весна́', 'Весна́ пришла́.', '春天来了。'],
+  ['ле́то', 'Ле́то — моё люби́мое вре́мя го́да.', '夏天是我最喜欢的季节。'],
+  ['о́сень', 'О́сень в Москве́ краси́вая.', '莫斯科的秋天很美。'],
+  ['зима́', 'Зима́ здесь дли́нная.', '这里的冬天很长。'],
+  ['сего́дня', 'Сего́дня я до́ма.', '今天我休息。'],
+  ['за́втра', 'За́втра бу́дет экза́мен.', '明天有考试。'],
+  ['вчера́', 'Вчера́ я был в теа́тре.', '昨天我去了剧院。'],
+  ['послеза́втра', 'Послеза́втра мы уе́дем.', '后天我们走。'],
+  ['сейча́с', 'Сейча́с я занята́.', '我现在很忙。'],
+  ['тепе́рь', 'Тепе́рь он живёт в Пеки́не.', '现在他住在北京。'],
+  ['у́тром', 'У́тром я бе́гаю.', '早上我跑步。'],
+  ['днём', 'Днём я рабо́таю.', '白天我工作。'],
+  ['ве́чером', 'Ве́чером мы смо́трим телеви́зор.', '晚上我们看电视。'],
+  ['ле́том', 'Ле́том мы е́здим на мо́ре.', '夏天我们去海边。'],
+  ['ра́но', 'Он встаёт ра́но.', '他起得很早。'],
+  ['по́здно', 'Уже́ по́здно, иди́ спать.', '已经晚了，睡觉吧。'],
+  ['давно́', 'Я давно́ его́ зна́ю.', '我早就认识他。'],
+  ['ра́ньше', 'Ра́ньше здесь был парк.', '以前这里是公园。'],
+  ['неда́вно', 'Он неда́вно прие́хал.', '他不久前才来。'],
+  ['пото́м', 'Снача́ла уро́к, пото́м обе́д.', '先上课，然后吃午饭。'],
+  ['ско́ро', 'Ско́ро бу́дет весна́.', '很快就是春天了。'],
+  ['всегда́', 'Он всегда́ опа́здывает.', '他总是迟到。'],
+  ['иногда́', 'Иногда́ я хожу́ в кино́.', '有时我去看电影。'],
+  ['ча́сто', 'Он ча́сто звони́т мне.', '他常给我打电话。'],
+  ['обы́чно', 'Обы́чно я встаю́ в семь.', '我通常七点起床。'],
+  ['сначала́', 'Сначала́ прочита́й те́кст.', '先把课文读一遍。'],
+  ['тогда́', 'Тогда́ я был ма́леньким.', '那时我还小。'],
+  ['нача́ло', 'Э́то нача́ло уро́ка.', '这是课的开始。'],
+  ['рожде́ние', 'Я зна́ю да́ту его́ рожде́ния.', '我知道他的出生日期。'],
+  ['пора́', 'Пора́ идти́ домо́й.', '该回家了。'],
+  ['одна́жды', 'Одна́жды я встре́тил его́.', '有一次我遇见了他。'],
+  ['до́лго', 'Мы до́лго жда́ли авто́бус.', '我们等公交车等了很久。'],
+
+  ['суп', 'Ма́ма гото́вит суп.', '妈妈在做汤。'],
+  ['сок', 'Я пью я́блочный сок.', '我在喝苹果汁。'],
+  ['со́ус', 'Э́то вку́сный со́ус.', '这酱汁很好吃。'],
+  ['у́ксус', 'Положи́ немно́го у́ксуса.', '放一点醋。'],
+  ['капу́ста', 'Я купи́л капу́сту.', '我买了白菜。'],
+  ['анана́с', 'Анана́с сла́дкий.', '菠萝很甜。'],
+  ['вода́', 'Да́йте мне стака́н воды́.', '给我一杯水。'],
+  ['бана́н', 'Он ест бана́н.', '他在吃香蕉。'],
+  ['кафе́', 'Мы обе́даем в кафе́.', '我们在咖啡馆吃饭。'],
+  ['молоко́', 'Ребёнок пьёт молоко́.', '孩子在喝牛奶。'],
+  ['сала́т', 'Я заказа́л сала́т.', '我点了沙拉。'],
+  ['чай', 'Хо́чешь ча́я?', '想喝茶吗？'],
+  ['о́вощи', 'О́вощи о́чень поле́зны.', '蔬菜很有益。'],
+  ['ку́хня', 'У нас ма́ленькая ку́хня.', '我们的厨房很小。'],
+  ['борщ', 'Борщ — ру́сское блю́до.', '红菜汤是俄罗斯菜。'],
+  ['щи', 'Ба́бушка го́товит щи.', '奶奶在做白菜汤。'],
+  ['ко́фе', 'У́тром я пью ко́фе.', '早上我喝咖啡。'],
+  ['пи́во', 'Он не пьёт пи́во.', '他不喝啤酒。'],
+  ['бар', 'Они́ сидя́т в ба́ре.', '他们坐在酒吧里。'],
+  ['буфе́т', 'Буфе́т закры́т.', '小卖部关门了。'],
+  ['за́втрак', 'За́втрак уже́ на столе́.', '早饭已经摆在桌上。'],
+  ['обе́д', 'Обе́д в час.', '午饭一点。'],
+  ['у́жин', 'У́жин бу́дет в семь.', '晚饭七点。'],
+  ['мя́со', 'Я не ем мя́со.', '我不吃肉。'],
+  ['ры́ба', 'Ры́ба о́чень све́жая.', '鱼很新鲜。'],
+  ['фру́кты', 'Де́ти лю́бят фру́кты.', '孩子们喜欢水果。'],
+  ['апельси́н', 'Э́тот апельси́н сла́дкий.', '这个橙子很甜。'],
+  ['огуре́ц', 'Я ем огуре́ц.', '我在吃黄瓜。'],
+  ['помидо́р', 'Помидо́р кра́сный.', '西红柿是红的。'],
+  ['я́блоко', 'Она́ ест я́блоко.', '她在吃苹果。'],
+  ['гру́ша', 'Гру́ша уже́ спе́лая.', '梨已经熟了。'],
+  ['столо́вая', 'Мы обе́даем в столо́вой.', '我们在食堂吃饭。'],
+  ['лапша́', 'Он лю́бит лапшу́.', '他喜欢吃面条。'],
+
+  ['стол', 'На столе́ лежи́т кни́га.', '桌上放着一本书。'],
+  ['стул', 'Сядь на стул.', '坐到椅子上。'],
+  ['шкаф', 'Кни́ги в шкафу́.', '书在柜子里。'],
+  ['дива́н', 'Ко́шка спит на дива́не.', '猫在沙发上睡觉。'],
+  ['крова́ть', 'Крова́ть у окна́.', '床在窗边。'],
+  ['ла́мпа', 'Включи́ ла́мпу.', '把灯打开。'],
+  ['стака́н', 'Э́то мой стака́н.', '这是我的杯子。'],
+  ['нож', 'Нож о́чень о́стрый.', '刀很锋利。'],
+  ['по́лка', 'На по́лке стоя́т кни́ги.', '架子上放着书。'],
+  ['ка́рта', 'На стене́ виси́т ка́рта.', '墙上挂着地图。'],
+  ['часы́', 'Мои́ часы́ спеша́т.', '我的表快了。'],
+  ['пла́тье', 'Э́то краси́вое пла́тье.', '这条连衣裙很好看。'],
+  ['ша́пка', 'Надень ша́пку!', '戴上帽子！'],
+  ['су́мка', 'Су́мка на сту́ле.', '包在椅子上。'],
+  ['плащ', 'Он но́сит плащ.', '他穿风衣。'],
+  ['ю́бка', 'Она́ купи́ла ю́бку.', '她买了条裙子。'],
+  ['пода́рок', 'Э́то пода́рок для ма́мы.', '这是给妈妈的礼物。'],
+  ['посы́лка', 'Я получи́л посы́лку.', '我收到了包裹。'],
+
+  ['оди́н', 'У меня́ оди́н брат.', '我有一个哥哥。'],
+  ['два', 'В ко́мнате два окна́.', '房间里有两扇窗。'],
+  ['три', 'У неё три сестры́.', '她有三个姐妹。'],
+  ['четы́ре', 'Здесь четы́ре сту́ла.', '这里有四把椅子。'],
+  ['пять', 'У нас пять уро́ков.', '我们有五节课。'],
+  ['шесть', 'Сейча́с шесть часо́в.', '现在六点。'],
+  ['семь', 'В неде́ле семь дней.', '一周有七天。'],
+  ['во́семь', 'Ему́ во́семь лет.', '他八岁。'],
+  ['де́вять', 'В кла́ссе де́вять ученико́в.', '班里有九个学生。'],
+  ['де́сять', 'Да́йте де́сять биле́тов.', '给我十张票。'],
+  ['оди́ннадцать', 'Сейча́с оди́ннадцать часо́в.', '现在十一点。'],
+  ['двена́дцать', 'В году́ двена́дцать ме́сяцев.', '一年有十二个月。'],
+  ['трина́дцать', 'Ему́ трина́дцать лет.', '他十三岁。'],
+  ['четы́рнадцать', 'Здесь четы́рнадцать кни́г.', '这里有十四本书。'],
+  ['пятна́дцать', 'Уро́к начина́ется в пятна́дцать.', '课十五点开始。'],
+  ['шестна́дцать', 'Ей шестна́дцать лет.', '她十六岁。'],
+  ['семна́дцать', 'В гру́ппе семна́дцать студе́нтов.', '班里有十七个学生。'],
+  ['восемна́дцать', 'Ему́ восемна́дцать.', '他十八岁。'],
+  ['девятна́дцать', 'Де́вятнадцать — моё число́.', '十九是我的数字。'],
+  ['два́дцать', 'В два́дцать часо́в мы до́ма.', '我们二十点到家。'],
+  ['три́дцать', 'В ме́сяце три́дцать дней.', '一个月有三十天。'],
+  ['со́рок', 'Ему́ со́рок лет.', '他四十岁。'],
+  ['пятьдеся́т', 'Здесь пятьдеся́т челове́к.', '这里有五十个人。'],
+  ['шестьдеся́т', 'В часе́ шестьдеся́т мину́т.', '一小时有六十分钟。'],
+  ['се́мьдесят', 'Биле́т сто́ит се́мьдесят рубле́й.', '票价七十卢布。'],
+  ['во́семьдесят', 'Ба́бушке во́семьдесят лет.', '奶奶八十岁。'],
+  ['девяно́сто', 'В кни́ге девяно́сто страни́ц.', '书有九十页。'],
+  ['сто', 'Э́то сто рубле́й.', '这是一百卢布。'],
+  ['ты́сяча', 'Кни́га сто́ит ты́сячу рубле́й.', '这本书一千卢布。'],
+  ['не́сколько', 'У меня́ не́сколько вопро́сов.', '我有几个问题。'],
+  ['пе́рвый', 'Сего́дня пе́рвый уро́к.', '今天是第一节课。'],
+  ['второ́й', 'Он живёт на второ́м этаже́.', '他住在二楼。'],
+  ['тре́тий', 'Э́то тре́тий урок.', '这是第三课。'],
+  ['четвёртый', 'Сего́дня четвёртое мая.', '今天是五月四日。'],
+  ['пя́тый', 'Он у́чится в пя́том кла́ссе.', '他上五年级。'],
+  ['шесто́й', 'Э́то шесто́й эта́ж.', '这是六楼。'],
+  ['деся́тый', 'Сего́дня деся́тое число́.', '今天是十号。'],
+  ['ско́лько', 'Ско́лько э́то сто́ит?', '这个多少钱？'],
+  ['мно́го', 'У нас мно́го рабо́ты.', '我们有很多工作。'],
+  ['ма́ло', 'Денег ма́ло.', '钱不多。'],
+  ['немно́го', 'Да́йте немно́го воды́.', '给一点水。'],
+  ['раз', 'Я был там два ра́за.', '我去过那儿两次。'],
+  ['па́ра', 'У меня́ па́ра но́вых ту́фель.', '我有一双新鞋。'],
+];
+
+const EMOJI2 = {
+  'вре́мя': '⏳', 'час': '🕐', 'год': '📅', 'ме́сяц': '📆', 'неде́ля': '🗓', 'день': '☀️',
+  'ночь': '🌙', 'у́тро': '🌅', 'ве́чер': '🌆', 'пра́здник': '🎉', 'де́тство': '🧸',
+  'понеде́льник': '1️⃣', 'вто́рник': '2️⃣', 'среда́': '3️⃣', 'четве́рг': '4️⃣',
+  'пя́тница': '5️⃣', 'суббо́та': '6️⃣', 'воскресе́нье': '7️⃣', 'янва́рь': '❄️',
+  'февра́ль': '❄️', 'март': '🌱', 'апре́ль': '🌷', 'май': '🌼', 'ию́нь': '☀️',
+  'ию́ль': '🏖', 'а́вгуст': '🌻', 'сентя́брь': '🍂', 'октя́брь': '🍁', 'ноя́брь': '🌧',
+  'дека́брь': '🎄', 'весна́': '🌸', 'ле́то': '🌞', 'о́сень': '🍁', 'зима́': '⛄',
+  'сего́дня': '📌', 'за́втра': '➡️', 'вчера́': '⬅️', 'послеза́втра': '⏭', 'сейча́с': '⏱',
+  'тепе́рь': '⏱', 'у́тром': '🌅', 'днём': '🌤', 'ве́чером': '🌆', 'ле́том': '🏖',
+  'ра́но': '🐓', 'по́здно': '🌚', 'давно́': '🕰', 'ра́ньше': '⏮', 'неда́вно': '🕰',
+  'пото́м': '⏭', 'ско́ро': '⏩', 'всегда́': '♾', 'иногда́': '🔁', 'ча́сто': '🔂',
+  'обы́чно': '📊', 'сначала́': '1️⃣', 'тогда́': '🕰', 'нача́ло': '🔰', 'рожде́ние': '👶',
+  'пора́': '⏰', 'одна́жды': '🕰', 'до́лго': '🐢',
+
+  'суп': '🍲', 'сок': '🧃', 'со́ус': '🥫', 'у́ксус': '🍶', 'капу́ста': '🥬',
+  'анана́с': '🍍', 'вода́': '💧', 'бана́н': '🍌', 'кафе́': '☕', 'молоко́': '🥛',
+  'сала́т': '🥗', 'чай': '🍵', 'о́вощи': '🥕', 'ку́хня': '🍳', 'борщ': '🍲',
+  'щи': '🥣', 'ко́фе': '☕', 'пи́во': '🍺', 'бар': '🍸', 'буфе́т': '🥪',
+  'за́втрак': '🍳', 'обе́д': '🍽', 'у́жин': '🍲', 'мя́со': '🥩', 'ры́ба': '🐟',
+  'фру́кты': '🍎', 'апельси́н': '🍊', 'огуре́ц': '🥒', 'помидо́р': '🍅',
+  'я́блоко': '🍎', 'гру́ша': '🍐', 'столо́вая': '🍽', 'лапша́': '🍜',
+
+  'стол': '🪑', 'стул': '🪑', 'шкаф': '🗄', 'дива́н': '🛋', 'крова́ть': '🛏',
+  'ла́мпа': '💡', 'стака́н': '🥃', 'нож': '🔪', 'по́лка': '📚', 'ка́рта': '🗺',
+  'часы́': '⌚', 'пла́тье': '👗', 'ша́пка': '🧢', 'су́мка': '👜', 'плащ': '🧥',
+  'ю́бка': '👗', 'пода́рок': '🎁', 'посы́лка': '📦',
+
+  'пять': '5️⃣', 'шесть': '6️⃣', 'семь': '7️⃣', 'во́семь': '8️⃣', 'де́вять': '9️⃣',
+  'де́сять': '🔟', 'оди́ннадцать': '1️⃣', 'двена́дцать': '1️⃣', 'трина́дцать': '1️⃣',
+  'четы́рнадцать': '1️⃣', 'пятна́дцать': '1️⃣', 'шестна́дцать': '1️⃣',
+  'семна́дцать': '1️⃣', 'восемна́дцать': '1️⃣', 'девятна́дцать': '1️⃣',
+  'два́дцать': '2️⃣', 'три́дцать': '3️⃣', 'со́рок': '4️⃣', 'пятьдеся́т': '5️⃣',
+  'шестьдеся́т': '6️⃣', 'се́мьдесят': '7️⃣', 'во́семьдесят': '8️⃣', 'девяно́сто': '9️⃣',
+  'сто': '💯', 'ты́сяча': '💰', 'не́сколько': '🔢', 'пе́рвый': '🥇', 'второ́й': '🥈',
+  'тре́тий': '🥉', 'четвёртый': '4️⃣', 'пя́тый': '5️⃣', 'шесто́й': '6️⃣', 'деся́тый': '🔟',
+  'ско́лько': '❓', 'мно́го': '📈', 'ма́ло': '📉', 'немно́го': '🤏', 'раз': '🔁',
+  'па́ра': '👟', 'оди́н': '1️⃣', 'два': '2️⃣', 'три': '3️⃣', 'четы́ре': '4️⃣',
+};
+
+</script>
+<script>
+/* 例句 + emoji · 第三批（学校 / 场所 / 交通 / 国家 / 经济 / 艺术） */
+const EX3 = [
+  ['шко́ла', 'На́ша шко́ла но́вая.', '我们学校是新的。'],
+  ['класс', 'В кла́ссе два́дцать ученико́в.', '班里有二十个学生。'],
+  ['уро́к', 'Уро́к начина́ется в де́вять.', '课九点开始。'],
+  ['уче́бник', 'Откро́йте уче́бник на страни́це де́сять.', '把课本翻到第十页。'],
+  ['тетра́дь', 'Я пишу́ в тетра́ди.', '我在本子上写。'],
+  ['ру́чка', 'Э́то моя́ ру́чка.', '这是我的钢笔。'],
+  ['кни́га', 'Э́то интере́сная кни́га.', '这是本有趣的书。'],
+  ['слова́рь', 'Посмотри́ сло́во в словаре́.', '在词典里查一下这个词。'],
+  ['бу́ква', 'Э́та бу́ква — «А».', '这个字母是 А。'],
+  ['доска́', 'На доске́ но́вые слова́.', '黑板上有新单词。'],
+  ['библиоте́ка', 'Я иду́ в библиоте́ку.', '我去图书馆。'],
+  ['аудито́рия', 'На́ша аудито́рия больша́я.', '我们的教室很大。'],
+  ['институ́т', 'Он рабо́тает в институ́те.', '他在研究所工作。'],
+  ['университе́т', 'Он у́чится в университе́те.', '他在大学读书。'],
+  ['факульте́т', 'Э́то филологи́ческий факульте́т.', '这是语文系。'],
+  ['ле́кция', 'Ле́кция начина́ется в де́сять.', '讲座十点开始。'],
+  ['экза́мен', 'За́втра у нас экза́мен.', '明天我们有考试。'],
+  ['зада́ние', 'Э́то тру́дное зада́ние.', '这个作业很难。'],
+  ['сочине́ние', 'Я пишу́ сочине́ние.', '我在写作文。'],
+  ['те́кст', 'Прочита́йте те́кст.', '请读课文。'],
+  ['диало́г', 'Слу́шайте диало́г.', '请听对话。'],
+  ['язы́к', 'Ру́сский язы́к о́чень краси́вый.', '俄语很美。'],
+  ['учёба', 'Учёба — э́то труд.', '学习是件苦差事。'],
+  ['заня́тие', 'У нас заня́тие в де́вять.', '我们九点有课。'],
+  ['предме́т', 'Мой люби́мый предме́т — исто́рия.', '我最喜欢的科目是历史。'],
+  ['матема́тика', 'Матема́тика — сло́жный предме́т.', '数学是门难课。'],
+  ['исто́рия', 'Он хорошо́ зна́ет исто́рию.', '他很懂历史。'],
+  ['литерату́ра', 'Мы чита́ем ру́сскую литерату́ру.', '我们读俄罗斯文学。'],
+  ['вопро́с', 'У меня́ есть вопро́с.', '我有个问题。'],
+  ['гру́ппа', 'На́ша гру́ппа дру́жная.', '我们班很团结。'],
+  ['сло́во', 'Я не зна́ю э́того сло́ва.', '我不认识这个词。'],
+  ['по-ру́сски', 'Он говори́т по-ру́сски.', '他说俄语。'],
+  ['по-кита́йски', 'Скажи́те э́то по-кита́йски.', '请用中文说一遍。'],
+  ['по-англи́йски', 'Я чита́ю по-англи́йски.', '我用英语读。'],
+  ['МГУ', 'Он студе́нт МГУ.', '他是莫大学生。'],
+  ['МГТУ', 'МГТУ — техни́ческий университе́т.', '鲍曼工大是技术大学。'],
+  ['математи́ческий', 'Э́то математи́ческая зада́ча.', '这是道数学题。'],
+  ['физи́ческий', 'Он на физи́ческом факульте́те.', '他在物理系。'],
+  ['уче́бный', 'Э́то уче́бный год.', '这是学年。'],
+  ['фи́зика', 'Фи́зика мне нра́вится.', '我喜欢物理。'],
+  ['хи́мия', 'Мы изуча́ем хи́мию.', '我们在学化学。'],
+  ['зада́ча', 'Э́та зада́ча проста́я.', '这道题很简单。'],
+  ['оконча́ние', 'Э́то оконча́ние слова́.', '这是词尾。'],
+  ['кани́кулы', 'Ско́ро бу́дут кани́кулы.', '快要放假了。'],
+
+  ['дом', 'Наш дом но́вый.', '我们的房子是新的。'],
+  ['ко́мната', 'В ко́мнате светло́.', '房间里很亮。'],
+  ['окно́', 'Откро́й окно́, пожа́луйста.', '请把窗户打开。'],
+  ['дверь', 'Закро́й дверь.', '把门关上。'],
+  ['мост', 'Че́рез ре́ку есть мост.', '河上有一座桥。'],
+  ['центр', 'Мы живём в це́нтре.', '我们住在市中心。'],
+  ['эта́ж', 'Мы живём на тре́тьем этаже́.', '我们住三楼。'],
+  ['вход', 'Вход там.', '入口在那边。'],
+  ['зал', 'Зал о́чень большо́й.', '大厅很大。'],
+  ['музе́й', 'Мы идём в музе́й.', '我们去博物馆。'],
+  ['теа́тр', 'Ве́чером мы в теа́тре.', '晚上我们在剧院。'],
+  ['клуб', 'Он хо́дит в клуб.', '他去俱乐部。'],
+  ['стадио́н', 'Стадио́н ря́дом.', '体育场就在附近。'],
+  ['парк', 'В па́рке мно́го дете́й.', '公园里有很多孩子。'],
+  ['по́чта', 'По́чта закры́та.', '邮局关门了。'],
+  ['общежи́тие', 'Он живёт в общежи́тии.', '他住在宿舍。'],
+  ['санато́рий', 'Он отдыха́ет в санато́рии.', '他在疗养院休养。'],
+  ['вы́ставка', 'Э́то интере́сная вы́ставка.', '这个展览很有意思。'],
+  ['пло́щадь', 'Пло́щадь о́чень больша́я.', '广场很大。'],
+  ['стена́', 'На стене́ висит карти́на.', '墙上挂着一幅画。'],
+  ['Кремль', 'Кремль в це́нтре Москвы́.', '克里姆林宫在莫斯科市中心。'],
+  ['Эрмита́ж', 'Эрмита́ж — большо́й музе́й.', '艾尔米塔什是座大博物馆。'],
+  ['Кра́сная пло́щадь', 'Кра́сная пло́щадь — се́рдце Москвы́.', '红场是莫斯科的心脏。'],
+  ['Вели́кая Кита́йская стена́', 'Э́то Вели́кая Кита́йская стена́.', '这是万里长城。'],
+  ['ко́рпус', 'Э́то но́вый ко́рпус.', '这是新楼。'],
+  ['кабине́т', 'Дире́ктор в кабине́те.', '经理在办公室。'],
+  ['спорти́вный зал (спортза́л)', 'Мы идём в спорти́вный зал.', '我们去体育馆。'],
+  ['коридо́р', 'В коридо́ре ти́хо.', '走廊里很安静。'],
+
+  ['го́род', 'Москва́ — большо́й го́род.', '莫斯科是座大城市。'],
+  ['дере́вня', 'Он живёт в дере́вне.', '他住在村里。'],
+  ['у́лица', 'Э́то ти́хая у́лица.', '这是条安静的街。'],
+  ['авто́бус', 'Я е́ду на авто́бусе.', '我坐公交去。'],
+  ['по́езд', 'По́езд прихо́дит в шесть.', '火车六点到。'],
+  ['маши́на', 'У него́ но́вая маши́на.', '他有辆新车。'],
+  ['такси́', 'Мы пое́дем на такси́.', '我们打车去。'],
+  ['метро́', 'В Москве́ краси́вое метро́.', '莫斯科的地铁很漂亮。'],
+  ['ло́дка', 'Ло́дка на воде́.', '小船在水上。'],
+  ['вокза́л', 'Я жду его́ на вокза́ле.', '我在火车站等他。'],
+  ['райо́н', 'Э́то на́ш райо́н.', '这是我们区。'],
+  ['па́спорт', 'Покажи́те ваш па́спорт.', '请出示您的护照。'],
+  ['экску́рсия', 'Сего́дня у нас экску́рсия.', '今天我们去参观。'],
+  ['Москва́', 'Москва́ — столи́ца Росси́и.', '莫斯科是俄罗斯首都。'],
+  ['Петербу́рг', 'Петербу́рг о́чень краси́вый.', '彼得堡很美。'],
+  ['Шанха́й', 'Шанха́й — большо́й го́род.', '上海是座大城市。'],
+  ['Пеки́н', 'Пеки́н — столи́ца Кита́я.', '北京是中国首都。'],
+  ['Ки́ев', 'Ки́ев — ста́рый го́род.', '基辅是座古城。'],
+  ['Арба́т', 'Арба́т — пешехо́дная у́лица.', '阿尔巴特是步行街。'],
+  ['биле́т', 'Купи́ два биле́та.', '买两张票。'],
+  ['доро́га', 'Э́то дли́нная доро́га.', '这是条长路。'],
+  ['по доро́ге', 'По доро́ге мы зашли́ в кафе́.', '路上我们进了家咖啡馆。'],
+  ['микрорайо́н', 'Мы живём в э́том микрорайо́не.', '我们住在这个小区。'],
+
+  ['страна́', 'Кита́й — больша́я страна́.', '中国是个大国。'],
+  ['Росси́я', 'Росси́я о́чень больша́я.', '俄罗斯非常大。'],
+  ['Кита́й', 'Я живу́ в Кита́е.', '我住在中国。'],
+
+  ['рабо́та', 'У меня́ мно́го рабо́ты.', '我工作很多。'],
+  ['де́ло', 'Э́то ва́жное де́ло.', '这是件重要的事。'],
+  ['де́ньги', 'У меня́ нет де́нег.', '我没有钱。'],
+  ['банк', 'Банк рабо́тает до шести́.', '银行开到六点。'],
+  ['ры́нок', 'Мы идём на ры́нок.', '我们去市场。'],
+  ['магази́н', 'Магази́н уже́ закры́т.', '商店已经关门了。'],
+  ['суперма́ркет', 'Суперма́ркет ря́дом с до́мом.', '超市就在家旁边。'],
+  ['фи́рма', 'Он рабо́тает в фи́рме.', '他在一家公司工作。'],
+  ['заво́д', 'Заво́д нахо́дится за́ городом.', '工厂在城外。'],
+  ['собра́ние', 'Собра́ние в три часа́.', '会议三点开。'],
+  ['отде́л', 'Он рабо́тает в э́том отде́ле.', '他在这个部门工作。'],
+  ['рубль', 'Э́то сто рубле́й.', '这是一百卢布。'],
+  ['юа́нь', 'Э́то сто юа́ней.', '这是一百元。'],
+  ['экономи́ст', 'Он рабо́тает экономи́стом.', '他做经济师。'],
+
+  ['му́зыка', 'Я слу́шаю му́зыку.', '我在听音乐。'],
+  ['пе́сня', 'Э́то краси́вая пе́сня.', '这是首好听的歌。'],
+  ['бале́т', 'Мы смо́трим бале́т.', '我们在看芭蕾。'],
+  ['о́пера', 'О́пера идёт в теа́тре.', '歌剧在剧院上演。'],
+  ['конце́рт', 'Конце́рт начина́ется в семь.', '音乐会七点开始。'],
+  ['кино́', 'Ве́чером мы идём в кино́.', '晚上我们去看电影。'],
+  ['фильм', 'Э́тот фильм интере́сный.', '这部电影很有意思。'],
+  ['карти́на', 'На стене́ висит карти́на.', '墙上挂着一幅画。'],
+  ['портре́т', 'Э́то портре́т ма́мы.', '这是妈妈的肖像。'],
+  ['фо́то', 'Э́то моё фо́то.', '这是我的照片。'],
+  ['фотогра́фия', 'Э́то ста́рая фотогра́фия.', '这是张老照片。'],
+  ['гита́ра', 'Он игра́ет на гита́ре.', '他弹吉他。'],
+  ['скри́пка', 'Она́ игра́ет на скри́пке.', '她拉小提琴。'],
+  ['рома́н', 'Я чита́ю э́тот рома́н.', '我在读这部小说。'],
+  ['расска́з', 'Э́то коро́ткий расска́з.', '这是篇短篇小说。'],
+  ['стихотворе́ние', 'Он чита́ет стихотворе́ние.', '他在朗诵诗。'],
+  ['иску́сство', 'Он лю́бит иску́сство.', '他热爱艺术。'],
+  ['культу́ра', 'Мы изуча́ем ру́сскую культу́ру.', '我们学习俄罗斯文化。'],
+  ['фестива́ль', 'За́втра бу́дет фестива́ль.', '明天有联欢节。'],
+  ['кинофестива́ль', 'Э́то междунаро́дный кинофестива́ль.', '这是国际电影节。'],
+  ['хор', 'Он поёт в хо́ре.', '他在合唱团唱歌。'],
+  ['газе́та', 'Я чита́ю газе́ту.', '我在看报纸。'],
+  ['журна́л', 'Э́то но́вый журна́л.', '这是本新杂志。'],
+  ['письмо́', 'Я пишу́ письмо́ дру́гу.', '我在给朋友写信。'],
+  ['спекта́кль', 'Спекта́кль был прекра́сный.', '演出很精彩。'],
+  ['антра́кт', 'В антра́кте мы пи́ли чай.', '幕间休息时我们喝了茶。'],
+  ['ска́зка', 'Ба́бушка чита́ет ска́зку.', '奶奶在讲童话。'],
+  ['на́дпись', 'На карти́не есть на́дпись.', '画上有题词。'],
+  ['по́дпись', 'Здесь ну́жна ва́ша по́дпись.', '这里需要您的签名。'],
+  ['рисова́ние', 'Рисова́ние — мой люби́мый уро́к.', '绘画是我最喜欢的课。'],
+  ['хо́бби', 'Му́зыка — моё хо́бби.', '音乐是我的爱好。'],
+  ['вид', 'Из окна́ краси́вый вид.', '窗外风景很美。'],
+];
+
+const EMOJI3 = {
+  'шко́ла': '🏫', 'класс': '🪑', 'уро́к': '📚', 'уче́бник': '📕', 'тетра́дь': '📓',
+  'ру́чка': '🖊', 'кни́га': '📖', 'слова́рь': '📚', 'бу́ква': '🔤', 'доска́': '📋',
+  'библиоте́ка': '📚', 'аудито́рия': '🏫', 'институ́т': '🏛', 'университе́т': '🎓',
+  'факульте́т': '🏫', 'ле́кция': '🗣', 'экза́мен': '📝', 'зада́ние': '📝',
+  'сочине́ние': '✍️', 'те́кст': '📄', 'диало́г': '💬', 'язы́к': '🗣', 'учёба': '📚',
+  'заня́тие': '⏰', 'предме́т': '📘', 'матема́тика': '📐', 'исто́рия': '🏺',
+  'литерату́ра': '📖', 'вопро́с': '❓', 'гру́ппа': '👥', 'сло́во': '🔤',
+  'по-ру́сски': '🇷🇺', 'по-кита́йски': '🇨🇳', 'по-англи́йски': '🇬🇧', 'МГУ': '🎓',
+  'МГТУ': '⚙️', 'математи́ческий': '📐', 'физи́ческий': '⚛️', 'уче́бный': '📘',
+  'фи́зика': '⚛️', 'хи́мия': '🧪', 'зада́ча': '🧮', 'оконча́ние': '🔚', 'кани́кулы': '🏖',
+
+  'дом': '🏠', 'ко́мната': '🛋', 'окно́': '🪟', 'дверь': '🚪', 'мост': '🌉',
+  'центр': '🏙', 'эта́ж': '🏢', 'вход': '🚪', 'зал': '🏛', 'музе́й': '🏛',
+  'теа́тр': '🎭', 'клуб': '🎪', 'стадио́н': '🏟', 'парк': '🌳', 'по́чта': '📮',
+  'общежи́тие': '🏢', 'санато́рий': '🏥', 'вы́ставка': '🖼', 'пло́щадь': '🏙',
+  'стена́': '🧱', 'Кремль': '🏰', 'Эрмита́ж': '🖼', 'Кра́сная пло́щадь': '🏰',
+  'Вели́кая Кита́йская стена́': '🧱', 'ко́рпус': '🏢', 'кабине́т': '🚪',
+  'спорти́вный зал (спортза́л)': '🏋️', 'коридо́р': '🚪',
+
+  'го́род': '🏙', 'дере́вня': '🏡', 'у́лица': '🛣', 'авто́бус': '🚌', 'по́езд': '🚆',
+  'маши́на': '🚗', 'такси́': '🚕', 'метро́': '🚇', 'ло́дка': '🛶', 'вокза́л': '🚉',
+  'райо́н': '🗺', 'па́спорт': '🪪', 'экску́рсия': '🧭', 'Москва́': '🏙',
+  'Петербу́рг': '🌉', 'Шанха́й': '🌆', 'Пеки́н': '🏯', 'Ки́ев': '⛪',
+  'Арба́т': '🚶', 'биле́т': '🎫', 'доро́га': '🛤', 'по доро́ге': '🛤',
+  'микрорайо́н': '🏘',
+
+  'страна́': '🌍', 'Росси́я': '🇷🇺', 'Кита́й': '🇨🇳',
+
+  'рабо́та': '💼', 'де́ло': '📋', 'де́ньги': '💵', 'банк': '🏦', 'ры́нок': '🏪',
+  'магази́н': '🏬', 'суперма́ркет': '🛒', 'фи́рма': '🏢', 'заво́д': '🏭',
+  'собра́ние': '👥', 'отде́л': '🗂', 'рубль': '₽', 'юа́нь': '¥', 'экономи́ст': '📈',
+
+  'му́зыка': '🎵', 'пе́сня': '🎤', 'бале́т': '🩰', 'о́пера': '🎭', 'конце́рт': '🎻',
+  'кино́': '🎬', 'фильм': '🎞', 'карти́на': '🖼', 'портре́т': '🖼', 'фо́то': '📷',
+  'фотогра́фия': '📷', 'гита́ра': '🎸', 'скри́пка': '🎻', 'рома́н': '📕',
+  'расска́з': '📄', 'стихотворе́ние': '📜', 'иску́сство': '🎨', 'культу́ра': '🏛',
+  'фестива́ль': '🎉', 'кинофестива́ль': '🎬', 'хор': '🎶', 'газе́та': '📰',
+  'журна́л': '📖', 'письмо́': '✉️', 'спекта́кль': '🎭', 'антра́кт': '⏸',
+  'ска́зка': '🧚', 'на́дпись': '✍️', 'по́дпись': '✒️', 'рисова́ние': '🎨',
+  'хо́бби': '🎯', 'вид': '🖼',
+};
+
+</script>
+<script>
+/* 例句 + emoji · 第四批（性质状态 / 方位空间） */
+const EX4 = [
+  ['краси́вый', 'Э́то краси́вый го́род.', '这是座美丽的城市。'],
+  ['большо́й', 'У них большо́й дом.', '他们有栋大房子。'],
+  ['ма́ленький', 'Э́то ма́ленькая ко́мната.', '这是个小房间。'],
+  ['небольшо́й', 'У нас небольша́я семья́.', '我们家人口不多。'],
+  ['высо́кий', 'Он о́чень высо́кий.', '他个子很高。'],
+  ['но́вый', 'Э́то но́вый телефо́н.', '这是新手机。'],
+  ['ста́рый', 'Э́то ста́рый дом.', '这是栋老房子。'],
+  ['молодо́й', 'Он ещё молодо́й.', '他还年轻。'],
+  ['дре́вний', 'Э́то дре́вний го́род.', '这是座古城。'],
+  ['све́жий', 'Хлеб све́жий.', '面包是新鲜的。'],
+  ['горя́чий', 'Чай о́чень горя́чий.', '茶很烫。'],
+  ['ти́хий', 'Э́то ти́хая у́лица.', '这是条安静的街。'],
+  ['гро́мкий', 'У него́ гро́мкий го́лос.', '他嗓门很大。'],
+  ['хоро́ший', 'Он хоро́ший челове́к.', '他是个好人。'],
+  ['плохо́й', 'Сего́дня плоха́я пого́да.', '今天天气不好。'],
+  ['до́брый', 'Он до́брый и у́мный.', '他善良又聪明。'],
+  ['све́тлый', 'Э́то све́тлая ко́мната.', '这是间明亮的房间。'],
+  ['тёмный', 'На у́лице уже́ темно́.', '外面已经黑了。'],
+  ['интере́сный', 'Э́то интере́сная кни́га.', '这是本有趣的书。'],
+  ['изве́стный', 'Он изве́стный врач.', '他是位知名医生。'],
+  ['знамени́тый', 'Э́то знамени́тый поэ́т.', '这是位著名诗人。'],
+  ['вели́кий', 'Э́то вели́кий челове́к.', '这是位伟人。'],
+  ['стро́гий', 'Наш учи́тель стро́гий.', '我们老师很严格。'],
+  ['сре́дний', 'Он сре́днего ро́ста.', '他中等个子。'],
+  ['це́лый', 'Я ждал це́лый час.', '我等了整整一小时。'],
+  ['ра́зный', 'Здесь ра́зные кни́ги.', '这里有各种各样的书。'],
+  ['друго́й', 'Да́йте друго́й слова́рь.', '给我另一本词典。'],
+  ['люби́мый', 'Э́то мой люби́мый фильм.', '这是我最喜欢的电影。'],
+  ['дорого́й', 'Э́то доро́гой пода́рок.', '这是份贵重的礼物。'],
+  ['родно́й', 'Э́то мой родно́й го́род.', '这是我的家乡。'],
+  ['весёлый', 'Он весёлый челове́к.', '他是个快乐的人。'],
+  ['счастли́вый', 'Она́ счастли́вая.', '她很幸福。'],
+  ['свобо́дный', 'Ве́чером я свобо́ден.', '晚上我有空。'],
+  ['совреме́нный', 'Э́то совреме́нный го́род.', '这是座现代城市。'],
+  ['пожило́й', 'Э́то пожило́й мужчи́на.', '这是位上了年纪的男人。'],
+  ['ста́рший', 'Он мой ста́рший брат.', '他是我哥哥。'],
+  ['мла́дший', 'Э́то мой мла́дший сын.', '这是我的小儿子。'],
+  ['нача́льный', 'Э́то нача́льная шко́ла.', '这是小学。'],
+  ['выходно́й', 'Сего́дня выходно́й день.', '今天是休息日。'],
+  ['дома́шний', 'Э́то дома́шняя рабо́та.', '这是家庭作业。'],
+  ['шко́льный', 'Э́то шко́льное зада́ние.', '这是学校的作业。'],
+  ['студе́нческий', 'Э́то студе́нческий биле́т.', '这是学生证。'],
+  ['университе́тский', 'Э́то университе́тский го́род.', '这是座大学城。'],
+  ['городско́й', 'Э́то городско́й парк.', '这是市立公园。'],
+  ['де́тский', 'Э́то де́тская кни́га.', '这是本儿童书。'],
+  ['истори́ческий', 'Э́то истори́ческий музе́й.', '这是历史博物馆。'],
+  ['худо́жественный', 'Э́то худо́жественный фильм.', '这是故事片。'],
+  ['филологи́ческий', 'Он на филологи́ческом факульте́те.', '他在语文系。'],
+  ['моско́вский', 'Э́то моско́вское метро́.', '这是莫斯科地铁。'],
+  ['пеки́нский', 'Э́то пеки́нский университе́т.', '这是北京的大学。'],
+  ['кита́йский', 'Я изуча́ю кита́йский язы́к.', '我学汉语。'],
+  ['ру́сский', 'Он ру́сский.', '他是俄罗斯人。'],
+  ['англи́йский', 'Я чита́ю англи́йские кни́ги.', '我读英文书。'],
+  ['францу́зский', 'Он говори́т по-францу́зски.', '他会说法语。'],
+  ['иностра́нный', 'Он изуча́ет иностра́нный язы́к.', '他在学外语。'],
+  ['междунаро́дный', 'Э́то междунаро́дная вы́ставка.', '这是国际展览。'],
+  ['ру́сско-кита́йский', 'Э́то ру́сско-кита́йский слова́рь.', '这是俄汉词典。'],
+  ['кита́йско-ру́сский', 'Э́то кита́йско-ру́сский слова́рь.', '这是汉俄词典。'],
+  ['кра́сный', 'Э́то кра́сное я́блоко.', '这是个红苹果。'],
+  ['си́ний', 'У меня́ си́няя ру́чка.', '我有支蓝钢笔。'],
+  ['кни́жный', 'Э́то кни́жный магази́н.', '这是书店。'],
+  ['чита́льный', 'Э́то чита́льный зал.', '这是阅览室。'],
+  ['рад', 'Я о́чень рад.', '我很高兴。'],
+  ['хорошо́', 'Он хорошо́ говори́т по-ру́сски.', '他俄语说得好。'],
+  ['пло́хо', 'Мне пло́хо.', '我不舒服。'],
+  ['прекра́сно', 'Всё прекра́сно!', '一切都好！'],
+  ['непло́хо', 'Он непло́хо рабо́тает.', '他干得不错。'],
+  ['замеча́тельно', 'Э́то замеча́тельно!', '这太棒了！'],
+  ['здо́рово', 'Здо́рово, что ты пришёл!', '你来了真好！'],
+  ['о́чень', 'Э́то о́чень тру́дно.', '这非常难。'],
+  ['ти́хо', 'Говори́ ти́ше.', '说轻一点。'],
+  ['бы́стро', 'Он бы́стро чита́ет.', '他读得很快。'],
+  ['чи́сто', 'В ко́мнате чи́сто.', '房间里很干净。'],
+  ['светло́', 'В за́ле светло́.', '大厅里很亮。'],
+  ['ую́тно', 'Здесь о́чень ую́тно.', '这里很舒服。'],
+  ['серьёзно', 'Он серьёзно рабо́тает.', '他工作很认真。'],
+  ['прия́тно', 'О́чень прия́тно познако́миться.', '很高兴认识你。'],
+  ['вку́сно', 'Э́то о́чень вку́сно.', '这很好吃。'],
+  ['поня́тно', 'Всё поня́тно.', '都明白了。'],
+  ['ви́дно', 'Отсю́да хорошо́ ви́дно.', '从这儿看得很清楚。'],
+  ['вме́сте', 'Мы рабо́таем вме́сте.', '我们一起工作。'],
+  ['обяза́тельно', 'Я обяза́тельно приду́.', '我一定来。'],
+  ['так', 'Э́то так тру́дно.', '这真难。'],
+  ['си́льно', 'Он си́льно уста́л.', '他累得很厉害。'],
+  ['интере́сно', 'Мне о́чень интере́сно.', '我很感兴趣。'],
+  ['мо́лодо', 'Он вы́глядит мо́лодо.', '他看起来年轻。'],
+  ['де́йстви́тельно', 'Э́то де́йстви́тельно так.', '确实如此。'],
+  ['тяжело́', 'Э́то тяжело́.', '这很吃力。'],
+  ['почти́', 'Я почти́ гото́в.', '我差不多好了。'],
+  ['широ́кий', 'Э́то широ́кая у́лица.', '这是条宽阔的街。'],
+  ['госуда́рственный', 'Э́то госуда́рственный университе́т.', '这是国立大学。'],
+  ['о́пытный', 'Он о́пытный врач.', '他是位有经验的医生。'],
+  ['япо́нский', 'Э́то япо́нская кни́га.', '这是本日本书。'],
+  ['спорти́вный', 'Э́то спорти́вный клуб.', '这是体育俱乐部。'],
+  ['гла́вный', 'Э́то гла́вный вопро́с.', '这是主要问题。'],
+  ['мо́дный', 'Э́то мо́дное пла́тье.', '这是件时髦的连衣裙。'],
+  ['сло́жный', 'Э́то сло́жный вопро́с.', '这是个复杂的问题。'],
+  ['обы́чный', 'Э́то обы́чный день.', '这是普通的一天。'],
+  ['техни́ческий', 'Он в техни́ческом университе́те.', '他在技术大学。'],
+  ['одиннадцатиле́тний', 'Э́то одиннадцатиле́тний ма́льчик.', '这是十一个岁的男孩。'],
+  ['детекти́вный', 'Я чита́ю детекти́вный рома́н.', '我在读侦探小说。'],
+
+  ['где', 'Где ты живёшь?', '你住哪儿？'],
+  ['куда́', 'Куда́ ты идёшь?', '你去哪儿？'],
+  ['отку́да', 'Отку́да ты прие́хал?', '你从哪儿来的？'],
+  ['здесь', 'Здесь мо́жно сесть.', '这里可以坐。'],
+  ['тут', 'Тут никого́ нет.', '这儿没人。'],
+  ['там', 'Там на́ша шко́ла.', '那儿是我们的学校。'],
+  ['сюда́', 'Иди́ сюда́!', '到这儿来！'],
+  ['туда́', 'Я иду́ туда́.', '我去那边。'],
+  ['сле́ва', 'Сле́ва от до́ма — сад.', '房子左边是花园。'],
+  ['спра́ва', 'Спра́ва ви́сит карти́на.', '右边挂着一幅画。'],
+  ['напро́тив', 'Напро́тив стои́т наш дом.', '对面是我们的房子。'],
+  ['о́коло', 'О́коло до́ма есть парк.', '房子旁边有个公园。'],
+  ['до́ма', 'Па́па до́ма.', '爸爸在家。'],
+  ['домо́й', 'Пора́ идти́ домо́й.', '该回家了。'],
+  ['ме́сто', 'Э́то хоро́шее ме́сто.', '这是个好地方。'],
+  ['внизу́', 'Внизу́ нахо́дится магази́н.', '楼下是商店。'],
+  ['везде́', 'Везде́ мно́го люде́й.', '到处都有很多人。'],
+];
+
+const EMOJI4 = {
+  'краси́вый': '🌸', 'большо́й': '🐘', 'ма́ленький': '🐜', 'небольшо́й': '🤏',
+  'высо́кий': '🗼', 'но́вый': '✨', 'ста́рый': '🏚', 'молодо́й': '🌱',
+  'дре́вний': '🏺', 'све́жий': '🥬', 'горя́чий': '🔥', 'ти́хий': '🤫',
+  'гро́мкий': '📢', 'хоро́ший': '👍', 'плохо́й': '👎', 'до́брый': '💚',
+  'све́тлый': '☀️', 'тёмный': '🌑', 'интере́сный': '🤔', 'изве́стный': '⭐',
+  'знамени́тый': '🌟', 'вели́кий': '🏛', 'стро́гий': '😠', 'сре́дний': '➖',
+  'це́лый': '💯', 'ра́зный': '🎨', 'друго́й': '🔄', 'люби́мый': '❤️',
+  'дорого́й': '💎', 'родно́й': '🏡', 'весёлый': '😄', 'счастли́вый': '😊',
+  'свобо́дный': '🕊', 'совреме́нный': '🏙', 'пожило́й': '👴', 'ста́рший': '⬆️',
+  'мла́дший': '⬇️', 'нача́льный': '🔰', 'выходно́й': '🏖', 'дома́шний': '🏠',
+  'шко́льный': '🏫', 'студе́нческий': '🎓', 'университе́тский': '🎓',
+  'городско́й': '🏙', 'де́тский': '🧸', 'истори́ческий': '🏺', 'худо́жественный': '🎬',
+  'филологи́ческий': '📜', 'моско́вский': '🏙', 'пеки́нский': '🏯', 'кита́йский': '🇨🇳',
+  'ру́сский': '🇷🇺', 'англи́йский': '🇬🇧', 'францу́зский': '🇫🇷', 'иностра́нный': '🌍',
+  'междунаро́дный': '🌐', 'ру́сско-кита́йский': '📖', 'кита́йско-ру́сский': '📖',
+  'кра́сный': '🔴', 'си́ний': '🔵', 'кни́жный': '📚', 'чита́льный': '📖',
+  'рад': '😊', 'хорошо́': '👍', 'пло́хо': '👎', 'прекра́сно': '💯', 'непло́хо': '👌',
+  'замеча́тельно': '✨', 'здо́рово': '👍', 'о́чень': '❗', 'ти́хо': '🤫',
+  'бы́стро': '⚡', 'чи́сто': '🧼', 'светло́': '💡', 'ую́тно': '🛋', 'серьёзно': '🧐',
+  'прия́тно': '😊', 'вку́сно': '😋', 'поня́тно': '✅', 'ви́дно': '👁',
+  'вме́сте': '🤝', 'обяза́тельно': '📌', 'так': '👌', 'си́льно': '💪',
+  'интере́сно': '🤔', 'мо́лодо': '🌱', 'де́йстви́тельно': '✔️', 'тяжело́': '😣',
+  'почти́': '⏳', 'широ́кий': '🛣', 'госуда́рственный': '🏛', 'о́пытный': '🧑‍🔬',
+  'япо́нский': '🇯🇵', 'спорти́вный': '🏅', 'гла́вный': '#️⃣', 'мо́дный': '👠',
+  'сло́жный': '🧩', 'обы́чный': '➖', 'техни́ческий': '⚙️',
+  'одиннадцатиле́тний': '🧒', 'детекти́вный': '🕵️',
+
+  'где': '📍', 'куда́': '➡️', 'отку́да': '⬅️', 'здесь': '📍', 'тут': '📍',
+  'там': '📌', 'сюда́': '➡️', 'туда́': '➡️', 'сле́ва': '⬅️', 'спра́ва': '➡️',
+  'напро́тив': '↔️', 'о́коло': '🧭', 'до́ма': '🏠', 'домо́й': '🏠', 'ме́сто': '📍',
+  'внизу́': '⬇️', 'везде́': '🌐',
+};
+
+</script>
+<script>
+/* 例句 + emoji · 第五批（问候交际 / 语法虚词） */
+const EX5 = [
+  ['здра́вствуй(-те)', 'Здра́вствуйте, как ва́ши дела́?', '您好，您近来怎么样？'],
+  ['приве́т', 'Приве́т! Давно́ не ви́делись.', '你好！好久不见。'],
+  ['спаси́бо', 'Спаси́бо за по́мощь!', '谢谢帮忙！'],
+  ['пожа́луйста', 'Да́йте, пожа́луйста, воды́.', '请给我水。'],
+  ['извини́(-те)', 'Извини́те, я опозда́л.', '对不起，我迟到了。'],
+  ['скажи́(те)', 'Скажи́те, где метро́?', '请问，地铁在哪儿？'],
+  ['До свида́ния!', 'До свида́ния, до за́втра!', '再见，明天见！'],
+  ['До́брый день!', 'До́брый день! Чем я могу́ помо́чь?', '您好！我能帮什么忙？'],
+  ['До́брое у́тро!', 'До́брое у́тро! Как вы спа́ли?', '早上好！您睡得怎么样？'],
+  ['До́брый ве́чер!', 'До́брый ве́чер, проходи́те.', '晚上好，请进。'],
+  ['С удово́льствием!', 'С удово́льствием пое́ду с ва́ми.', '我很乐意和您一起去。'],
+  ['пока́', 'Пока́! До за́втра.', '回头见！明天见。'],
+
+  ['э́то', 'Э́то мой дом.', '这是我的家。'],
+  ['я', 'Я студе́нт.', '我是大学生。'],
+  ['ты', 'Ты где?', '你在哪儿？'],
+  ['мы', 'Мы до́ма.', '我们在家。'],
+  ['вы', 'Вы говори́те по-ру́сски?', '您会说俄语吗？'],
+  ['он', 'Он врач.', '他是医生。'],
+  ['она́', 'Она́ студе́нтка.', '她是大学生。'],
+  ['оно́', 'Оно́ там.', '它在那儿。'],
+  ['они́', 'Они́ в шко́ле.', '他们在学校。'],
+  ['кто', 'Кто э́то?', '这是谁？'],
+  ['что', 'Что э́то?', '这是什么？'],
+  ['чей', 'Чей э́то дом?', '这是谁的房子？'],
+  ['кото́рый', 'Дом, кото́рый стои́т там, но́вый.', '立在那边的那栋房子是新的。'],
+  ['э́тот', 'Э́тот дом но́вый.', '这栋房子是新的。'],
+  ['весь', 'Весь день идёт дождь.', '下了一整天雨。'],
+  ['свой', 'Он лю́бит свою́ рабо́ту.', '他热爱自己的工作。'],
+  ['мой', 'Э́то мой брат.', '这是我哥哥。'],
+  ['твой', 'Где твой слова́рь?', '你的词典在哪儿？'],
+  ['наш', 'Э́то наш класс.', '这是我们的班级。'],
+  ['ваш', 'Э́то ваш биле́т?', '这是您的票吗？'],
+  ['его́', 'Э́то его́ кни́га.', '这是他的书。'],
+  ['её', 'Э́то её су́мка.', '这是她的包。'],
+  ['их', 'Э́то их дом.', '这是他们的房子。'],
+  ['тако́й', 'Он тако́й до́брый!', '他这么善良！'],
+  ['и', 'Он и я — друзья́.', '他和我是朋友。'],
+  ['а', 'Я студе́нт, а он врач.', '我是学生，而他是医生。'],
+  ['но', 'Он уста́л, но рабо́тает.', '他累了，但还在干。'],
+  ['и́ли', 'Чай и́ли ко́фе?', '茶还是咖啡？'],
+  ['потому́ что', 'Я до́ма, потому́ что боле́ю.', '我在家，因为我病了。'],
+  ['не то́лько…, но и…', 'Он не то́лько у́мный, но и до́брый.', '他不仅聪明，而且善良。'],
+  ['не', 'Я не зна́ю.', '我不知道。'],
+  ['нет', 'Нет, спаси́бо.', '不，谢谢。'],
+  ['да', 'Да, э́то пра́вда.', '是的，这是真的。'],
+  ['ли', 'Ты до́ма ли?', '你在家吗？'],
+  ['вот', 'Вот мой дом.', '这就是我的家。'],
+  ['ну', 'Ну, хорошо́.', '那好吧。'],
+  ['то́же', 'Он то́же студе́нт.', '他也是大学生。'],
+  ['ещё', 'Да́йте ещё ча́ю.', '再来点茶。'],
+  ['уже́', 'Он уже́ до́ма.', '他已经到家了。'],
+  ['то́лько', 'У меня́ то́лько оди́н биле́т.', '我只有一张票。'],
+  ['как', 'Как вас зову́т?', '您叫什么名字？'],
+  ['почему́', 'Почему́ ты не пришёл?', '你为什么没来？'],
+  ['ка́ждый', 'Ка́ждый день я чита́ю.', '我每天都读书。'],
+  ['в', 'Я в ко́мнате.', '我在房间里。'],
+  ['на', 'Кни́га на столе́.', '书在桌上。'],
+  ['о', 'Мы говори́м о рабо́те.', '我们在谈工作。'],
+  ['у', 'У меня́ есть брат.', '我有个哥哥。'],
+  ['из', 'Он из Кита́я.', '他来自中国。'],
+  ['от', 'Э́то письмо́ от дру́га.', '这是朋友的来信。'],
+  ['с', 'Я с бра́том.', '我和哥哥在一起。'],
+  ['до', 'До ве́чера я свобо́ден.', '到晚上我都有空。'],
+  ['для', 'Э́то пода́рок для ма́мы.', '这是给妈妈的礼物。'],
+  ['кро́ме того́', 'Кро́ме того́, он хорошо́ поёт.', '此外，他歌唱得好。'],
+  ['к', 'Я иду́ к врачу́.', '我去看医生。'],
+  ['по', 'Мы гуля́ем по го́роду.', '我们在城里逛。'],
+  ['по́сле', 'По́сле уро́ка мы отдыха́ем.', '下课后我们休息。'],
+  ['ничего́', 'Ничего́, всё хорошо́.', '没什么，一切都好。'],
+  ['себя́', 'Он купи́л себе́ кни́гу.', '他给自己买了本书。'],
+  ['сам', 'Я сам э́то сде́лаю.', '我自己来做。'],
+  ['како́й-то', 'Там како́й-то челове́к.', '那儿有个人。'],
+  ['да́же', 'Да́же он э́то зна́ет.', '连他都知道。'],
+  ['лишь', 'У меня́ лишь оди́н вопро́с.', '我只有一个问题。'],
+  ['ведь', 'Ведь ты обеща́л!', '你可是答应过的！'],
+  ['на́до', 'Мне на́до идти́.', '我得走了。'],
+  ['наве́рно', 'Наве́рно, он до́ма.', '他大概在家。'],
+  ['пра́вда', 'Пра́вда, э́то интере́сно.', '真的，这很有意思。'],
+  ['говоря́т', 'Говоря́т, за́втра бу́дет дождь.', '据说明天有雨。'],
+  ['ещё бы', 'Ещё бы, коне́чно!', '那当然啦！'],
+  ['и други́е (и др.)', 'Кита́й, Росси́я и други́е стра́ны.', '中国、俄罗斯等国。'],
+];
+
+const EMOJI5 = {
+  'здра́вствуй(-те)': '👋', 'приве́т': '👋', 'спаси́бо': '🙏', 'пожа́луйста': '🙂',
+  'извини́(-те)': '😔', 'скажи́(те)': '🗣', 'До свида́ния!': '👋', 'До́брый день!': '🌤',
+  'До́брое у́тро!': '🌅', 'До́брый ве́чер!': '🌆', 'С удово́льствием!': '😊', 'пока́': '👋',
+  'э́то': '👉', 'я': '🙋', 'ты': '🫵', 'мы': '👥', 'вы': '👥', 'он': '👨', 'она́': '👩',
+  'оно́': '🔹', 'они́': '👥', 'кто': '❓', 'что': '❓', 'чей': '🔑', 'кото́рый': '🔗',
+  'э́тот': '👉', 'весь': '🌐', 'свой': '🪞', 'мой': '🙋', 'твой': '🫵', 'наш': '👥',
+  'ваш': '👥', 'его́': '👨', 'её': '👩', 'их': '👥', 'тако́й': '⭐', 'и': '➕', 'а': '↔️',
+  'но': '🔀', 'и́ли': '⇄', 'потому́ что': '➡️', 'не': '🚫', 'нет': '❌', 'да': '✅',
+  'ли': '❔', 'вот': '👆', 'ну': '🤷', 'то́же': '➕', 'ещё': '➕', 'уже́': '⏱',
+  'то́лько': '1️⃣', 'как': '❔', 'почему́': '❔', 'ка́ждый': '🔁', 'в': '📥', 'на': '⬆️',
+  'о': '💬', 'у': '📍', 'из': '📤', 'от': '📤', 'с': '🤝', 'до': '⏭', 'для': '🎁',
+  'кро́ме того́': '➕', 'к': '➡️', 'по': '🛤', 'по́сле': '⏭', 'ничего́': '🤷',
+  'себя́': '🪞', 'сам': '🙋', 'како́й-то': '❔', 'да́же': '❗', 'лишь': '1️⃣',
+  'ведь': '❗', 'на́до': '📌', 'наве́рно': '🤔', 'пра́вда': '✅', 'говоря́т': '💬',
+  'ещё бы': '💯', 'и други́е (и др.)': '➕',
+};
+
+</script>
+<script>
+/* 例句 · 第六批（95 个动词，用变位形式） */
+const EX6 = [
+  ['рабо́тать', 'Он рабо́тает в ба́нке.', '他在银行工作。'],
+  ['писа́ть', 'Я пишу́ письмо́.', '我在写信。'],
+  ['слу́шать', 'Мы слу́шаем му́зыку.', '我们在听音乐。'],
+  ['отдыха́ть', 'Ле́том мы отдыха́ем.', '夏天我们休息。'],
+  ['де́лать', 'Что ты де́лаешь?', '你在做什么？'],
+  ['чита́ть', 'Она́ чита́ет кни́гу.', '她在看书。'],
+  ['знать', 'Я зна́ю э́того челове́ка.', '我认识这个人。'],
+  ['пить', 'Он пьёт чай.', '他在喝茶。'],
+  ['есть', 'У нас есть соба́ка.', '我们有一条狗。'],
+  ['обе́дать', 'Мы обе́даем в час.', '我们一点吃午饭。'],
+  ['игра́ть', 'Де́ти игра́ют в саду́.', '孩子们在花园里玩。'],
+  ['говори́ть', 'Он говори́т по-ру́сски.', '他说俄语。'],
+  ['ду́мать', 'Я ду́маю о тебе́.', '我在想你。'],
+  ['у́жинать', 'Мы у́жинаем в семь.', '我们七点吃晚饭。'],
+  ['жить', 'Он живёт в Москве́.', '他住在莫斯科。'],
+  ['учи́ться', 'Я учу́сь в университе́те.', '我在大学读书。'],
+  ['гото́вить', 'Ма́ма го́товит у́жин.', '妈妈在做晚饭。'],
+  ['люби́ть', 'Я люблю́ му́зыку.', '我喜欢音乐。'],
+  ['звать', 'Меня́ зову́т Аня.', '我叫阿尼亚。'],
+  ['смотре́ть', 'Мы смо́трим фильм.', '我们在看电影。'],
+  ['занима́ться', 'Я занима́юсь спо́ртом.', '我练体育。'],
+  ['идти́', 'Я иду́ домо́й.', '我回家。'],
+  ['е́хать', 'Мы е́дем в Пеки́н.', '我们去北京。'],
+  ['изуча́ть', 'Я изуча́ю ру́сский язы́к.', '我在学俄语。'],
+  ['учи́ть', 'Он у́чит но́вые слова́.', '他在背新单词。'],
+  ['разгова́ривать', 'Они́ разгова́ривают по-ру́сски.', '他们在用俄语交谈。'],
+  ['роди́ться', 'Он роди́лся в Пеки́не.', '他出生在北京。'],
+  ['расска́зывать', 'Он расска́зывает ска́зку.', '他在讲故事。'],
+  ['быва́ть', 'Я быва́ю там ка́ждый день.', '我每天去那儿。'],
+  ['путеше́ствовать', 'Мы лю́бим путеше́ствовать.', '我们喜欢旅行。'],
+  ['выступа́ть', 'Он выступа́ет сего́дня.', '他今天演出。'],
+  ['танцева́ть', 'Она́ хорошо́ танцу́ет.', '她跳舞跳得好。'],
+  ['петь', 'Он поёт пе́сню.', '他在唱歌。'],
+  ['рисова́ть', 'Де́вочка рису́ет дом.', '小女孩在画房子。'],
+  ['покупа́ть', 'Я покупа́ю хлеб.', '我在买面包。'],
+  ['пойти́', 'Я пойду́ домо́й.', '我要回家了。'],
+  ['хоте́ть', 'Я хочу́ ча́ю.', '我想喝茶。'],
+  ['брать', 'Он берёт кни́гу.', '他拿起书。'],
+  ['находи́ться', 'Шко́ла нахо́дится здесь.', '学校在这儿。'],
+  ['встреча́ть', 'Я встреча́ю дру́га.', '我在接朋友。'],
+  ['гуля́ть', 'Мы гуля́ем в па́рке.', '我们在公园散步。'],
+  ['стоя́ть', 'Он стои́т у окна́.', '他站在窗边。'],
+  ['сиде́ть', 'Она́ сиди́т на дива́не.', '她坐在沙发上。'],
+  ['встава́ть', 'Я встаю́ в семь.', '我七点起床。'],
+  ['за́втракать', 'Мы за́втракаем до́ма.', '我们在家吃早饭。'],
+  ['объясня́ть', 'Учи́тель объясня́ет уро́к.', '老师在讲课。'],
+  ['отвеча́ть', 'Студе́нт отвеча́ет хорошо́.', '学生回答得好。'],
+  ['возвраща́ться', 'Я возвраща́юсь домо́й.', '我回家。'],
+  ['быть', 'Он был до́ма.', '他在家。'],
+  ['ви́деть', 'Я ви́жу дом.', '我看见一栋房子。'],
+  ['встреча́ться', 'Мы встреча́емся ча́сто.', '我们常见面。'],
+  ['ходи́ть', 'Я хожу́ в шко́лу.', '我上学。'],
+  ['фотографи́ровать', 'Он фотографи́рует го́род.', '他在拍城市。'],
+  ['прие́хать', 'Он прие́хал вчера́.', '他昨天来了。'],
+  ['приходи́ть', 'Он прихо́дит ка́ждый день.', '他每天都来。'],
+  ['проходи́ть', 'Мы проходи́м э́ту те́му.', '我们在学这个主题。'],
+  ['показа́ть', 'Покажи́ мне фо́то.', '给我看照片。'],
+  ['лежа́ть', 'Кни́га лежи́т на столе́.', '书放在桌上。'],
+  ['висе́ть', 'Карти́на виси́т на стене́.', '画挂在墙上。'],
+
+  ['изменя́ться', 'Всё изменя́ется.', '一切都在变。'],
+  ['сто́ить', 'Ско́лько э́то сто́ит?', '这个多少钱？'],
+  ['преподава́ть', 'Он преподава́ет ру́сский язы́к.', '他教俄语。'],
+  ['дари́ть', 'Я дарю́ ей цветы́.', '我送她花。'],
+  ['звони́ть', 'Он звони́т ма́ме.', '他给妈妈打电话。'],
+  ['помога́ть', 'Я помога́ю дру́гу.', '我帮朋友。'],
+  ['мочь', 'Я могу́ помо́чь.', '我能帮忙。'],
+  ['сове́товать', 'Врач сове́тует отдыха́ть.', '医生建议休息。'],
+  ['нра́виться', 'Мне нра́вится э́тот го́род.', '我喜欢这座城市。'],
+  ['спроси́ть', 'Я спрошу́ учи́теля.', '我去问老师。'],
+  ['пла́кать', 'Ребёнок пла́чет.', '孩子在哭。'],
+  ['обня́ть', 'Она́ обняла́ сы́на.', '她抱了抱儿子。'],
+  ['расти́', 'Де́рево растёт.', '树在长。'],
+  ['стать', 'Он стал врачо́м.', '他成了医生。'],
+  ['проводи́ть', 'Я провожу́ дру́га.', '我送朋友。'],
+  ['расста́ться', 'Они́ расста́лись.', '他们分手了。'],
+  ['получи́ть', 'Я получи́л письмо́.', '我收到了信。'],
+  ['вы́глядеть', 'Ты хорошо́ вы́глядишь.', '你气色不错。'],
+  ['пое́хать', 'Мы пое́хали домо́й.', '我们动身回家了。'],
+  ['исполня́ться', 'Ему́ исполня́ется два́дцать.', '他满二十岁了。'],
+  ['скуча́ть', 'Я скуча́ю по до́му.', '我想家。'],
+  ['око́нчить', 'Он око́нчил университе́т.', '他大学毕业了。'],
+  ['знако́миться', 'Я знако́млюсь с но́выми друзья́ми.', '我在结识新朋友。'],
+  ['реша́ть', 'Он реша́ет зада́чу.', '他在解题。'],
+  ['поступа́ть', 'Он поступа́ет в университе́т.', '他考大学。'],
+  ['понима́ть', 'Я понима́ю э́то сло́во.', '我懂这个词。'],
+  ['продолжа́ться', 'Уро́к продолжа́ется час.', '课持续一小时。'],
+  ['увлека́ться', 'Он увлека́ется му́зыкой.', '他酷爱音乐。'],
+  ['пла́вать', 'Я хорошо́ пла́ваю.', '我游泳游得好。'],
+  ['верну́ться', 'Он верну́лся домо́й.', '他回家了。'],
+  ['горди́ться', 'Я горжу́сь свои́м отцо́м.', '我以父亲为荣。'],
+  ['заболе́ть', 'Он заболе́л вчера́.', '他昨天病了。'],
+  ['называ́ть', 'Как называ́ется э́тот го́род?', '这座城市叫什么？'],
+  ['сдава́ть', 'Он сдаёт экза́мен.', '他在考试。'],
+  ['продолжа́ть', 'Продолжа́й чита́ть.', '继续读。'],
+  ['случи́ться', 'Что случи́лось?', '出什么事了？'],
+];
+
+</script>
+<script>
+/* 例句 + emoji · 第七批（自然地理 / 植物 / 动物 / 太空 / 科技） */
+const EX7 = [
+  ['река́', 'Э́то широ́кая река́.', '这是一条宽阔的河。'],
+  ['мо́ре', 'Ле́том мы е́дем на мо́ре.', '夏天我们去海边。'],
+  ['о́зеро', 'О́зеро о́чень глубо́кое.', '湖很深。'],
+  ['гора́', 'Го́ры о́чень высоки́е.', '山非常高。'],
+  ['лес', 'В лесу́ ти́хо.', '森林里很安静。'],
+  ['по́ле', 'На по́ле рабо́тают лю́ди.', '人们在田里干活。'],
+  ['Во́лга', 'Во́лга — больша́я река́.', '伏尔加河是条大河。'],
+  ['Байка́л', 'Байка́л — са́мое глубо́кое о́зеро.', '贝加尔湖是最深的湖。'],
+  ['Сиби́рь', 'Сиби́рь о́чень больша́я.', '西伯利亚非常大。'],
+  ['де́рево', 'О́коло до́ма растёт де́рево.', '房子旁边长着一棵树。'],
+  ['сад', 'У нас большо́й сад.', '我们有个大花园。'],
+  ['кот', 'Кот спит на дива́не.', '猫在沙发上睡觉。'],
+  ['ко́шка', 'Ко́шка пьёт молоко́.', '猫在喝牛奶。'],
+  ['соба́ка', 'Соба́ка гро́мко ла́ет.', '狗叫得很大声。'],
+  ['у́тка', 'У́тка плывёт по воде́.', '鸭子在水上漂。'],
+  ['космона́вт', 'Космона́вт лети́т в ко́смос.', '宇航员飞向太空。'],
+  ['телефо́н', 'У меня́ но́вый телефо́н.', '我有新手机。'],
+  ['телеви́зор', 'Ве́чером мы смо́трим телеви́зор.', '晚上我们看电视。'],
+  ['интерне́т', 'В интерне́те мно́го информа́ции.', '网上有很多信息。'],
+  ['ра́дио', 'У́тром я слу́шаю ра́дио.', '早上我听广播。'],
+];
+
+const EMOJI7 = {
+  'река́': '🏞', 'мо́ре': '🌊', 'о́зеро': '🏞', 'гора́': '⛰', 'лес': '🌲',
+  'по́ле': '🌾', 'Во́лга': '🌊', 'Байка́л': '💧', 'Сиби́рь': '❄️', 'де́рево': '🌳',
+  'сад': '🌷', 'кот': '🐈', 'ко́шка': '🐱', 'соба́ка': '🐕', 'у́тка': '🦆',
+  'космона́вт': '👨‍🚀', 'телефо́н': '📱', 'телеви́зор': '📺', 'интерне́т': '🌐',
+  'ра́дио': '📻',
+};
+
+</script>
+<script>
+'use strict';
+/* 俄语背单词 · 逻辑层
+ * 存储 localStorage；复习 SM-2；收藏夹；每日签到；动词变位表
+ */
+
+/* ───────────── 工具 ───────────── */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const STRESS = /\u0301/g;
+const norm = w => String(w).toLowerCase().replace(STRESS, '').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+const pad2 = n => (n < 10 ? '0' + n : '' + n);
+const todayStr = (d = new Date()) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const addDays = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return todayStr(d); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+let toastT;
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+/* ───────────── 存储 ───────────── */
+const KEY = 'ruvocab.v2';
+
+const exKey = w => norm(w).replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+
+const EXIDX = (() => {
+  const m = Object.create(null);
+  const lists = typeof EX1 !== 'undefined' ? [EX1, EX2, EX3, EX4, EX5, EX6, EX7] : [];
+  for (const L of lists) for (const [w, ru, zh] of L) m[exKey(w)] = [ru, zh];
+  return m;
+})();
+
+const EMO = (() => {
+  const m = Object.create(null);
+  const maps = typeof EMOJI1 !== 'undefined' ? [EMOJI1, EMOJI2, EMOJI3, EMOJI4, EMOJI5, EMOJI7] : [];
+  for (const M of maps) for (const k of Object.keys(M)) m[exKey(k)] = M[k];
+  return m;
+})();
+
+function seedBook() {
+  const seen = new Set(), words = [];
+  const push = o => {
+    if (seen.has(o.id)) return;
+    seen.add(o.id);
+    const k = exKey(o.w);
+    if (EXIDX[k]) { o.ex = EXIDX[k][0]; o.exZh = EXIDX[k][1]; }
+    if (EMO[k]) o.emoji = EMO[k];
+    words.push(o);
+  };
+  for (const [w, pos, zh, theme] of [...BOOK1, ...BOOK1B]) push({ id: norm(w), w, pos, zh, theme });
+  for (const [w, zh, theme, p, past, note] of [...VERBS1, ...VERBS1B]) push({ id: norm(w), w, pos: 'глаг.', zh, theme, conj: { p, past, note } });
+  return { id: 'b1', name: '大学俄语（东方）1 · 全词表', words };
+}
+function freshDB() {
+  return {
+    v: 1,
+    settings: { newPerDay: 20, reviewCap: 120, autoSpeak: true, sfx: true, theme: 'light' },
+    books: [seedBook()],
+    cur: 'b1',
+    states: {}, logs: {}, favs: {}, checkins: {}, killed: {},
+  };
+}
+let DB;
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && d.books && d.books.length) {
+        d.settings = Object.assign(freshDB().settings, d.settings || {});
+        d.states = d.states || {}; d.logs = d.logs || {};
+        d.favs = d.favs || {}; d.checkins = d.checkins || {}; d.killed = d.killed || {};
+        return d;
+      }
+    }
+  } catch (e) { console.warn(e); }
+  // 从 v0.1 迁移学习进度
+  try {
+    const old = JSON.parse(localStorage.getItem('ruvocab.v1') || 'null');
+    if (old && old.states) {
+      const d = freshDB();
+      d.states = old.states; d.logs = old.logs || {};
+      d.favs = old.favs || {}; d.checkins = old.checkins || {};
+      return d;
+    }
+  } catch (e) { }
+  return freshDB();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch (e) { toast('存储空间满了，去「我的」导出备份'); }
+}
+function applyTheme() { document.documentElement.dataset.theme = DB.settings.theme || 'light'; }
+
+/* ───────────── 词库查询 ───────────── */
+const curBook = () => DB.books.find(b => b.id === DB.cur) || DB.books[0];
+const bookWords = () => curBook().words;
+const wordById = id => bookWords().find(w => w.id === id);
+const stateOf = id => DB.states[id];
+const todayLog = () => DB.logs[todayStr()] || { n: 0, r: 0, ok: 0 };
+const todayLogRef = () => (DB.logs[todayStr()] ||= { n: 0, r: 0, ok: 0 });
+const isMastered = s => s && s.ivl >= 21;
+const isDue = id => { const s = DB.states[id]; return !!s && s.due <= todayStr(); };
+const isFav = id => !!DB.favs[id];
+const isKilled = id => !!DB.killed[id];
+
+function counts() {
+  let due = 0, fresh = 0, learned = 0, mastered = 0;
+  for (const w of bookWords()) {
+    if (isKilled(w.id)) continue;
+    const s = DB.states[w.id];
+    if (!s) fresh++;
+    else { learned++; if (s.due <= todayStr()) due++; if (isMastered(s)) mastered++; }
+  }
+  return {
+    total: bookWords().filter(w => !isKilled(w.id)).length,
+    due, fresh, learned, mastered, killed: Object.keys(DB.killed).length,
+  };
+}
+
+/* ───────────── 自动归类 ───────────── */
+const LEX = (() => {
+  const m = Object.create(null);
+  for (const [w, , , theme] of [...BOOK1, ...BOOK1B]) if (!m[norm(w)]) m[norm(w)] = theme;
+  for (const [w, , theme] of [...VERBS1, ...VERBS1B]) if (!m[norm(w)]) m[norm(w)] = theme;
+  for (const [w, theme] of EXTRA_LEX) if (!m[norm(w)]) m[norm(w)] = theme;
+  return m;
+})();
+
+const ZH_RULES = [
+  [/地理|山|河|湖|海|森林|田野|天气|天空|太阳|雨|雪|风|岛|沙漠|谷|火山|自然/, 'geo'],
+  [/植物|花|树|草|叶|种子|果实|蘑菇|玫瑰|白桦|根|枝/, 'plant'],
+  [/动物|狗|猫|鸟|鱼|马|熊|狼|兔|虎|牛|猪|鸡|象|猴|狐|鸭/, 'animal'],
+  [/宇宙|太空|行星|星|月球|火箭|卫星|宇航|地球|星系/, 'cosmos'],
+  [/学校|学生|老师|课|考试|书|本子|大学|班级|词典|作业|教室|黑板|铅笔|钢笔|彩笔|文具|橡皮|尺子|字母/, 'school'],
+  [/科学|发明|电脑|电话|网络|机器人|实验|程序|技术|工程|机器|电视|广播/, 'tech'],
+  [/房子|建筑|公寓|房间|窗|门|桥|塔|博物馆|剧院|楼|墙|电梯|广场|入口|大厅/, 'build'],
+  [/城市|街道|公交|火车|飞机|汽车|旅行|票|车站|旅馆|地铁|出租|道路|村/, 'travel'],
+  [/国家|政府|总统|人民|祖国|国旗|边界|部长|议员|选举|宪法/, 'gov'],
+  [/经济|钱|市场|银行|工资|价格|商店|购物|生意|工厂|商品|贸易|税|贷款|公司|超市/, 'econ'],
+  [/法律|权利|法院|法官|警察|犯罪|合同|惩罚|律师|监狱|罚款/, 'law'],
+  [/战争|军队|士兵|战斗|武器|胜利|敌人|将军|坦克|炮|炸弹|前线/, 'war'],
+  [/人|朋友|家庭|父亲|母亲|儿子|女儿|医生|工程师|工人|教师|厨师|售货员|司机|军官|经理|秘书|护士|同事|客人|邻居/, 'role'],
+  [/健康|病|药|运动|足球|篮球|网球|排球|医院|体温|睡|感冒|咳嗽|医药|跑步|游泳|象棋/, 'health'],
+  [/时间|小时|天|年|月|星期|早晨|晚上|夜|今天|昨天|明天|分钟|秒|世纪|春|夏|秋|冬|节日/, 'time'],
+  [/汤|果汁|醋|白菜|菠萝|水|香蕉|咖啡|牛奶|沙拉|茶|蔬菜|厨房|啤酒|肉|鱼|水果|橙|黄瓜|西红柿|苹果|梨|饭|早餐|午餐|晚餐|面包|糖|盐/, 'food'],
+  [/桌子|椅子|柜|沙发|床|灯|杯子|刀|书架|地图|钟|表|连衣裙|帽子|包|照片|镜子/, 'house'],
+  [/的$|美丽的|大的|小的|新的|旧的|高的|低的|好的|坏的|有趣|著名|快乐|幸福|自由|现代|外国|国际/, 'qual'],
+  [/这里|那里|哪里|左边|右边|对面|旁边|附近|回家|在家/, 'space'],
+  [/多少|第一|第二|第三|第四|数字/, 'num'],
+  [/你好|谢谢|请|对不起|再见|问候|致意/, 'greet'],
+  [/艺术|音乐|歌|芭蕾|歌剧|电影|画|诗|小说|文学|文化|节目|节/, 'art'],
+  [/代词|前置词|连词|语气词|虚词/, 'func'],
+];
+
+function classify(word, zh) {
+  const k = norm(word);
+  if (LEX[k]) return LEX[k];
+  for (const [re, t] of RULES) if (re.test(k)) return t;
+  if (zh) for (const [re, t] of ZH_RULES) if (re.test(zh)) return t;
+  return '';
+}
+
+/* ───────────── SM-2 ───────────── */
+function gradeWord(id, g, kind) {
+  const s = DB.states[id] || (DB.states[id] = { ef: 2.5, ivl: 0, reps: 0, due: todayStr(), seen: 0, lapses: 0 });
+  s.seen = (s.seen || 0) + 1; s.last = todayStr();
+  if (g < 3) {
+    s.reps = 0; s.lapses = (s.lapses || 0) + 1; s.ivl = 1; s.ef = Math.max(1.3, s.ef - 0.2);
+  } else {
+    s.reps++;
+    if (s.reps === 1) s.ivl = g === 3 ? 1 : g === 4 ? 2 : 4;
+    else if (s.reps === 2) s.ivl = Math.round((g === 3 ? 3 : 5) * (s.ef / 2.5));
+    else s.ivl = Math.round(s.ivl * s.ef * (g === 5 ? 1.3 : 1));
+    s.ef = clamp(s.ef + (g === 4 ? 0.05 : g === 5 ? 0.15 : -0.15), 1.3, 3.0);
+  }
+  s.ivl = clamp(s.ivl, 1, 365);
+  s.due = addDays(todayStr(), s.ivl);
+
+  const log = todayLogRef();
+  if (g >= 3) log.ok++;
+  if (kind === 'new') log.n++; else log.r++;
+  save();
+}
+function nextIvl(id, g) {
+  const s = DB.states[id] || { ef: 2.5, ivl: 0, reps: 0 };
+  if (g < 3) return 1;
+  const reps = (s.reps || 0) + 1;
+  let ivl;
+  if (reps === 1) ivl = g === 3 ? 1 : g === 4 ? 2 : 4;
+  else if (reps === 2) ivl = Math.round((g === 3 ? 3 : 5) * (s.ef / 2.5));
+  else ivl = Math.round(s.ivl * s.ef * (g === 5 ? 1.3 : 1));
+  return clamp(ivl, 1, 365);
+}
+
+/* ───────────── 签到 ───────────── */
+const isChecked = () => !!DB.checkins[todayStr()];
+function doCheckin() {
+  if (isChecked()) return;
+  DB.checkins[todayStr()] = 1; save();
+}
+function streakDays() {
+  let n = 0, d = todayStr();
+  if (!DB.checkins[d]) d = addDays(d, -1);
+  while (DB.checkins[d]) { n++; d = addDays(d, -1); }
+  return n;
+}
+const todayCount = () => todayLog().n + todayLog().r;
+
+/* ───────────── 发音 ───────────── */
+function speak(text) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return toast('这台设备的浏览器不支持朗读');
+  const clean = String(text).replace(STRESS, '');
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'ru-RU'; u.rate = 0.85;
+  const v = speechSynthesis.getVoices().find(v => /ru/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ───────────── 音效（WebAudio 实时合成，零文件、离线可用） ───────────── */
+let AC = null;
+function audioCtx() {
+  if (typeof window === 'undefined') return null;
+  if (!AC) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    try { AC = new C(); } catch (e) { return null; }
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(ctx, freq, t0, dur, type, gain) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain || 0.15, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function sfx(kind) {
+  if (!DB || !DB.settings.sfx) return;
+  const ctx = audioCtx(); if (!ctx) return;
+  const t = ctx.currentTime + 0.001;
+  if (kind === 'ok') {
+    // 叮—咚：两个上行音
+    tone(ctx, 880, t, 0.10, 'sine', 0.16);
+    tone(ctx, 1318.5, t + 0.075, 0.16, 'sine', 0.14);
+  } else if (kind === 'bad') {
+    // 低沉两声下行，不刺耳
+    tone(ctx, 320, t, 0.13, 'triangle', 0.14);
+    tone(ctx, 196, t + 0.10, 0.20, 'triangle', 0.12);
+  } else if (kind === 'kill') {
+    // 挥刀：噪声扫频 + 尾巴一点金属感
+    const len = Math.floor(ctx.sampleRate * 0.22);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) { const k = 1 - i / len; d[i] = (Math.random() * 2 - 1) * k * k * k; }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(3200, t);
+    bp.frequency.exponentialRampToValueAtTime(420, t + 0.20);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.30, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    src.start(t);
+    tone(ctx, 1046, t + 0.03, 0.07, 'square', 0.045);
+  } else if (kind === 'check') {
+    tone(ctx, 659, t, 0.09, 'sine', 0.13);
+    tone(ctx, 880, t + 0.07, 0.09, 'sine', 0.12);
+    tone(ctx, 1175, t + 0.14, 0.16, 'sine', 0.11);
+  }
+}
+
+/* ───────────── 路由 ───────────── */
+const VIEWS = [
+  { id: 'today', name: '今日', ic: '☀️' },
+  { id: 'themes', name: '板块', ic: '🗂' },
+  { id: 'favs', name: '单词本', ic: '★' },
+  { id: 'books', name: '词书', ic: '📚' },
+  { id: 'me', name: '我的', ic: '👤' },
+];
+let view = 'today';
+
+function go(v) {
+  view = v; render();
+}
+
+function render() {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  const v = $('#view');
+  v.classList.toggle('study', view === 'study');
+  window.scrollTo(0, 0);
+  if (view === 'today') v.innerHTML = vToday();
+  else if (view === 'themes') v.innerHTML = vThemes();
+  else if (view === 'favs') v.innerHTML = vFavs();
+  else if (view === 'books') v.innerHTML = vBooks();
+  else if (view === 'me') v.innerHTML = vMe();
+  else if (view === 'study') v.innerHTML = vStudy();
+  bind();
+  const titles = { today: '俄语背单词', themes: '板块', favs: '单词本', books: '词书', me: '我的', study: '学习中' };
+  $('#hTitle').textContent = titles[view] || '俄语背单词';
+  $('#hSub').textContent = view === 'today' ? (curBook().name.split('·')[0] || '').trim()
+    : (view === 'study' && S ? `${S.i}/${S.q.length}` : '');
+}
+
+/* ───────────── 今日 ───────────── */
+function vToday() {
+  const c = counts(), log = todayLog();
+  const newLeft = Math.max(0, DB.settings.newPerDay - log.n);
+  const dueLeft = Math.min(c.due, DB.settings.reviewCap);
+  const remain = dueLeft + Math.min(newLeft, c.fresh);
+  const done = log.n + log.r;
+  const pc = done + remain === 0 ? 100 : (done / (done + remain)) * 100;
+  const checked = isChecked();
+  const d = new Date();
+  const dateLbl = `${d.getMonth() + 1}/${d.getDate()} ${WEEK[d.getDay()]}`;
+  const st = streakDays();
+
+  const days = [];
+  for (let i = 13; i >= 0; i--) { const dd = addDays(todayStr(), -i); days.push({ d: dd, v: (DB.logs[dd] ? DB.logs[dd].n + DB.logs[dd].r : 0) }); }
+  const maxV = Math.max(1, ...days.map(x => x.v));
+
+  return `
+  <div class="checkin ${checked ? 'done' : ''}" data-act="checkin">
+    <div class="ic">${checked ? '✅' : '📅'}</div>
+    <div class="t">${checked ? '已签到' : '签到'}</div>
+    <div class="d">${dateLbl}</div>
+    ${checked
+      ? `<div class="streak">连续 ${st} 天${todayCount() ? ` · 今天学了 ${todayCount()} 个词` : ''}</div>`
+      : `<div class="go">点一下签到</div>`}
+  </div>
+
+  <div class="dual">
+    <div class="b" data-act="start"><span>Learn 新词</span><b>${Math.min(newLeft, c.fresh)}</b></div>
+    <div class="b" data-act="start"><span>Review 复习</span><b>${dueLeft}</b></div>
+  </div>
+
+  <div class="card">
+    <div class="row between" style="margin-bottom:9px">
+      <b>今日进度</b><span class="small muted">${done} / ${done + remain}</span>
+    </div>
+    <div class="progline"><i style="width:${pc}%"></i></div>
+    <button class="btn primary wide" style="margin-top:14px" data-act="start" ${remain === 0 ? 'disabled' : ''}>
+      ${remain === 0 ? '今天已完成 ✓' : '开始学习'}
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="row between" style="margin-bottom:10px"><h2>最近 14 天</h2><span class="small muted">已学 ${c.learned} / ${c.total}</span></div>
+    <div class="daybar">
+      ${days.map(x => `<i class="${x.d === todayStr() ? 'today' : x.v > 0 ? 'on' : ''}" style="height:${Math.max(6, (x.v / maxV) * 42)}px" title="${x.d} · ${x.v}"></i>`).join('')}
+    </div>
+  </div>
+
+  <div class="card tight row between" data-act="books">
+    <div class="col" style="gap:2px"><span class="small muted">当前词书</span><b style="font-size:14.5px">${esc(curBook().name)}</b></div>
+    <span class="muted">›</span>
+  </div>`;
+}
+
+/* ───────────── 板块 ───────────── */
+function vThemes() {
+  const ws = bookWords();
+  const rows = THEMES.map(t => {
+    const list = ws.filter(w => w.theme === t.id);
+    const mastered = list.filter(w => isMastered(DB.states[w.id])).length;
+    const pct = list.length ? (mastered / list.length) * 100 : 0;
+    return `<div class="theme-row" data-act="theme" data-t="${t.id}">
+      <div class="idx">${t.n}</div>
+      <div style="flex:1">
+        <div class="row between"><span class="nm">${esc(t.name)}</span><span class="cnt">${mastered}/${list.length}</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="sec-title">按板块刷词 · 点一个板块开始</div>${rows}`;
+}
+
+/* ───────────── 单词本 ───────────── */
+function vFavs() {
+  const list = bookWords().filter(w => isFav(w.id));
+  if (!list.length) {
+    return `<div class="empty">还没有收藏。<br><br>学习时点右上角的 ☆ 就能把词收进来。</div>`;
+  }
+  const rows = list.map(w => `
+    <div class="list-row">
+      <div style="flex:1" data-act="say" data-w="${esc(w.w)}">
+        <div class="w">${esc(w.w)}</div>
+        <div class="z">${esc(w.zh)}</div>
+      </div>
+      <button class="mini on" data-act="fav" data-id="${w.id}">★</button>
+    </div>`).join('');
+  return `
+  <div class="card">
+    <div class="row between">
+      <div><b style="font-size:17px">${list.length} 个收藏</b><div class="small muted">收藏的词可以单独复习</div></div>
+      <button class="btn primary" data-act="study-favs">复习收藏</button>
+    </div>
+  </div>
+  <div class="card">${rows}</div>`;
+}
+
+/* ───────────── 词书 ───────────── */
+function vBooks() {
+  const b = curBook(), c = counts();
+  const list = DB.books.map(bk => {
+    const on = bk.id === DB.cur;
+    return `<div class="card tight row between" data-act="book" data-b="${bk.id}" style="${on ? 'border-color:var(--accent)' : ''}">
+      <div class="col" style="gap:2px"><b style="font-size:14.5px">${esc(bk.name)}</b><span class="small muted">${bk.words.length} 词${on ? ' · 使用中' : ''}</span></div>
+      <span class="muted">${on ? '✓' : '›'}</span></div>`;
+  }).join('');
+  return `
+  <div class="card">
+    <h2 style="margin-bottom:6px">${esc(b.name)}</h2>
+    <div class="small muted">${c.total} 词 · 已学 ${c.learned} · 已掌握 ${c.mastered}</div>
+    <div class="row" style="gap:8px;margin-top:14px">
+      <button class="btn primary" style="flex:1" data-act="import">导入生词表</button>
+      <button class="btn" data-act="newbook">新建词书</button>
+    </div>
+  </div>
+  <div class="sec-title">我的词书</div>${list}
+  <div class="sec-title">工具</div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <button class="btn wide" data-act="export-csv">导出当前词书 CSV</button>
+    <button class="btn wide" data-act="edit-words">查看 / 编辑单词（可改板块）</button>
+  </div>
+  <p class="small dim2" style="padding:0 4px">导入：一行一个词，<span class="kbd">слово</span> + 空格/Tab/破折号 + 中文；没写板块的系统自动归类，导完也能改。</p>`;
+}
+
+/* ───────────── 我的 ───────────── */
+function vMe() {
+  const c = counts();
+  let ok = 0, all = 0;
+  Object.values(DB.logs).forEach(l => { ok += l.ok; all += l.n + l.r; });
+  const acc = all ? Math.round((ok / all) * 100) : 0;
+  const totalDays = Object.keys(DB.logs).length;
+  const cells = [];
+  for (let i = 34; i >= 0; i--) {
+    const d = addDays(todayStr(), -i);
+    const v = DB.logs[d] ? DB.logs[d].n + DB.logs[d].r : 0;
+    const lv = v === 0 ? '' : v < 10 ? 'l1' : v < 25 ? 'l2' : v < 50 ? 'l3' : 'l4';
+    cells.push(`<i class="${lv}" title="${d} · ${v}"></i>`);
+  }
+  const chk = [];
+  for (let i = 27; i >= 0; i--) {
+    const d = addDays(todayStr(), -i);
+    chk.push(`<i class="${DB.checkins[d] ? 'l3' : ''}" title="${d}"></i>`);
+  }
+  const s = DB.settings;
+  return `
+  <div class="stat3">
+    <div class="stat"><b>${c.total}</b><span>词表总数</span></div>
+    <div class="stat"><b>${c.mastered}</b><span>已掌握</span></div>
+    <div class="stat"><b>${acc}%</b><span>正确率</span></div>
+  </div>
+
+  <div class="card">
+    <div class="row between" style="margin-bottom:10px"><h2>签到 · 连续 ${streakDays()} 天</h2><span class="small muted">${totalDays} 天有学习</span></div>
+    <div class="heat">${chk.join('')}</div>
+  </div>
+
+  <div class="card">
+    <div class="row between" style="margin-bottom:10px"><h2>近 5 周学习量</h2><span class="small muted">${all} 次</span></div>
+    <div class="heat">${cells.join('')}</div>
+  </div>
+
+  <div class="card tight row between" data-act="killed-list">
+    <div><b>已斩 ${c.killed} 个词</b><div class="small muted">会的词斩掉，以后不再出现</div></div>
+    ${c.killed ? `<span class="muted">查看 ›</span>` : ''}
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:16px">
+    <div>
+      <div class="row between" style="margin-bottom:6px"><b>每天新词</b><span class="muted">${s.newPerDay} 个</span></div>
+      <input type="range" min="5" max="100" step="5" value="${s.newPerDay}" data-set="newPerDay" style="width:100%">
+    </div>
+    <div>
+      <div class="row between" style="margin-bottom:6px"><b>每天复习上限</b><span class="muted">${s.reviewCap} 个</span></div>
+      <input type="range" min="20" max="400" step="20" value="${s.reviewCap}" data-set="reviewCap" style="width:100%">
+    </div>
+    <div class="row between">
+      <div><b>自动发音</b><div class="small muted">出现单词时朗读（用系统 TTS）</div></div>
+      <input type="checkbox" data-set="autoSpeak" ${s.autoSpeak ? 'checked' : ''}>
+    </div>
+    <div class="row between">
+      <div><b>音效</b><div class="small muted">答对、答错、斩词的提示音</div></div>
+      <div class="row" style="gap:8px">
+        <button class="btn" data-act="testsfx" style="padding:8px 12px">试听</button>
+        <input type="checkbox" data-set="sfx" ${s.sfx ? 'checked' : ''}>
+      </div>
+    </div>
+    <div class="row between">
+      <div><b>深色模式</b><div class="small muted">晚上看着不刺眼</div></div>
+      <input type="checkbox" data-set="dark" ${s.theme === 'dark' ? 'checked' : ''}>
+    </div>
+    <div class="row between">
+      <div><b>测试发音</b><div class="small muted">听不到就用系统 TTS</div></div>
+      <button class="btn" data-act="testspeak">🔊 试听</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom:8px">学习计划</h2>
+    <div class="small muted" style="margin-bottom:12px">每天 ${s.newPerDay} 个新词，${c.fresh} 个生词约 <b style="color:var(--txt)">${Math.ceil(c.fresh / s.newPerDay)}</b> 天学完；复习按 SM-2 自动排。</div>
+    <button class="btn wide" data-act="replan">按剩余天数重排</button>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <button class="btn wide" data-act="export-json">导出备份</button>
+    <button class="btn wide" data-act="import-json">从备份恢复</button>
+    <button class="btn wide" data-act="reset">清空学习进度</button>
+  </div>
+  <p class="small dim2 center">俄语背单词 · v0.2 · 数据只存在这台设备上</p>`;
+}
+
+/* ───────────── 学习会话 ───────────── */
+let S = null;
+
+function buildQueue(opts = {}) {
+  let ws = bookWords();
+  if (opts.theme === '!') ws = ws.filter(w => !w.theme);
+  else if (opts.theme) ws = ws.filter(w => w.theme === opts.theme);
+  if (opts.favs) ws = ws.filter(w => isFav(w.id));
+  ws = ws.filter(w => !isKilled(w.id));
+  const due = ws.filter(w => isDue(w.id)).sort((a, b) => DB.states[a.id].due.localeCompare(DB.states[b.id].due));
+  const fresh = shuffle(ws.filter(w => !DB.states[w.id]).slice());
+  const log = todayLog();
+  const newAllow = opts.favs ? 999 : Math.max(0, DB.settings.newPerDay - log.n);
+  const q = [];
+  due.slice(0, DB.settings.reviewCap).forEach(w => q.push({ id: w.id, kind: 'rev' }));
+  fresh.slice(0, newAllow).forEach(w => q.push({ id: w.id, kind: 'new' }));
+  return q;
+}
+
+function startSession(opts = {}) {
+  const q = buildQueue(opts);
+  if (!q.length) return toast(opts.favs ? '收藏夹里没有要复习的词' : '这里没有要学的词了');
+  S = { q, i: 0, ok: 0, bad: 0, t0: Date.now(), answered: false, pick: -1, opts: [], requeued: new Set(), hist: [], lastKill: null };
+  view = 'study'; nextCard();
+}
+
+/* 记一步，供「上一词」回退 */
+function pushHist(extra) {
+  if (!S) return;
+  const item = S.q[S.i];
+  if (!item) return;
+  const st = DB.states[item.id];
+  S.hist.push(Object.assign({
+    i: S.i, id: item.id,
+    state: st ? JSON.parse(JSON.stringify(st)) : null,
+    log: Object.assign({}, todayLog()),
+    qlen: S.q.length, ok: S.ok, bad: S.bad,
+  }, extra || {}));
+}
+
+function nextCard() {
+  if (S.i >= S.q.length) return finishSession();
+  const item = S.q[S.i];
+  const w = wordById(item.id);
+  if (!w) { S.i++; return nextCard(); }
+  S.answered = false; S.pick = -1;
+  const pool = bookWords().filter(x => x.id !== w.id && x.zh !== w.zh);
+  const same = shuffle(pool.filter(x => x.theme === w.theme && x.pos === w.pos));
+  const same2 = shuffle(pool.filter(x => x.theme === w.theme));
+  const others = shuffle(pool.slice());
+  const picked = [];
+  for (const arr of [same, same2, others]) for (const x of arr) {
+    if (picked.length >= 3) break;
+    if (!picked.includes(x)) picked.push(x);
+  }
+  S.opts = shuffle([w, ...picked.slice(0, 3)]);
+  render();
+  if (DB.settings.autoSpeak) setTimeout(() => speak(w.w), 240);
+}
+
+function conjTable(w) {
+  const c = w.conj; if (!c) return '';
+  const P = ['я', 'ты', 'он/она', 'мы', 'вы', 'они'];
+  let rows = '';
+  for (let i = 0; i < 3; i++) {
+    rows += `<tr><td class="p">${P[i]}</td><td class="f">${esc(c.p[i] || '')}</td>
+      <td class="p">${P[i + 3]}</td><td class="f">${esc(c.p[i + 3] || '')}</td></tr>`;
+  }
+  const past = c.past ? `<div class="past">过去时：<b>${c.past.map(esc).join(' · ')}</b></div>` : '';
+  return `<div class="conj"><h4>六个人称变位</h4><table>${rows}</table>${past}${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}</div>`;
+}
+
+function vStudy() {
+  if (!S) return '<div class="empty">没有进行中的学习</div>';
+  if (S.i >= S.q.length) return vFinish();
+  const item = S.q[S.i], w = wordById(item.id);
+  if (!w) return '<div class="empty">词没了</div>';
+  const pct = (S.i / S.q.length) * 100;
+  const keys = ['A', 'B', 'C', 'D'];
+  const correctIdx = S.opts.findIndex(o => o.id === w.id);
+  const opts = S.opts.map((o, k) => {
+    let cls = 'opt';
+    if (S.answered) { if (o.id === w.id) cls += ' ok'; else if (k === S.pick) cls += ' bad'; }
+    return `<button class="${cls}" data-act="pick" data-k="${k}" ${S.answered ? 'disabled' : ''}>
+      <span class="k">${keys[k]}</span><span>${esc(o.zh)}</span></button>`;
+  }).join('');
+
+  const right = S.answered && S.pick === correctIdx;
+  const answer = S.answered ? `
+    <div class="ans">
+      <div class="row between"><div class="zh">${esc(w.zh)}</div>
+        <span class="tag ${right ? 'ok' : 'warn'}">${right ? '答对' : '答错'}</span></div>
+      ${conjTable(w)}
+      ${w.exZh ? `<div class="exzh">${esc(w.exZh)}</div>` : ''}
+      <div class="grade">
+        <button class="btn g0" data-act="grade" data-g="0">忘了<small>明天</small></button>
+        <button class="btn g3" data-act="grade" data-g="3">模糊<small>${nextIvl(w.id, 3)} 天</small></button>
+        <button class="btn g4" data-act="grade" data-g="4">记住<small>${nextIvl(w.id, 4)} 天</small></button>
+        <button class="btn g5" data-act="grade" data-g="5">很简单<small>${nextIvl(w.id, 5)} 天</small></button>
+      </div>
+    </div>` : '';
+
+  const canBack = S.hist && S.hist.length > 0;
+  const killW = S.lastKill ? wordById(S.lastKill) : null;
+  return `
+  <button class="backbar ${canBack ? 'on' : ''}" data-act="back" ${canBack ? '' : 'disabled'}>
+    <span class="ic">‹</span><span>${canBack ? '上一词' : '暂无上一词'}</span>
+  </button>
+
+  <div class="sess-top">
+    <button class="quit" data-act="quit">✕</button>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <span class="small muted" style="font-variant-numeric:tabular-nums">${S.i + 1}/${S.q.length}</span>
+    <button class="killbtn" data-act="kill" data-id="${w.id}" title="会的词，斩掉不再出现">斩</button>
+    <button class="star ${isFav(w.id) ? 'on' : ''}" data-act="fav" data-id="${w.id}">${isFav(w.id) ? '★' : '☆'}</button>
+  </div>
+
+  ${killW ? `<div class="undo-bar">
+      <span>已斩「${esc(killW.w)}」，以后不再出现</span>
+      <button data-act="unkill" data-id="${killW.id}">撤销</button>
+    </div>` : ''}
+
+  <div class="qcard">
+    <div class="qpos">${esc(w.pos || '')}${item.kind === 'new' ? ' · 新词' : ''}</div>
+    ${w.emoji ? `<div class="qemoji">${w.emoji}</div>` : ''}
+    <div class="qword ${w.w.replace(STRESS, '').length > 9 ? 'sm' : ''}">${esc(w.w)}</div>
+    <button class="speak" data-act="say" data-w="${esc(w.w)}">🔊</button>
+    ${w.ex ? `<div class="qex">${esc(w.ex)}</div>` : ''}
+  </div>
+
+  <div class="col" style="gap:9px">${opts}</div>
+  ${answer}`;
+}
+
+function pickAnswer(k) {
+  if (!S || S.answered) return;
+  const w = wordById(S.q[S.i].id);
+  S.answered = true; S.pick = k;
+  const right = S.opts[k].id === w.id;
+  if (right) S.ok++; else S.bad++;
+  sfx(right ? 'ok' : 'bad');
+  if (DB.settings.autoSpeak) speak(w.w);
+  render();
+}
+
+function applyGrade(g) {
+  if (!S) return;
+  const item = S.q[S.i], w = wordById(item.id);
+  const correct = S.pick >= 0 && S.opts[S.pick].id === w.id;
+  const gg = !correct ? 0 : g;
+  pushHist();
+  S.lastKill = null;
+  gradeWord(w.id, gg, item.kind);
+  if (gg < 3 && !S.requeued.has(w.id)) { S.requeued.add(w.id); S.q.push({ id: w.id, kind: 'rev' }); }
+  S.i++;
+  if (S.i >= S.q.length) finishSession(); else nextCard();
+}
+
+function finishSession() {
+  doCheckin();
+  sfx('check');
+  render();
+}
+function vFinish() {
+  const log = todayLog(), c = counts();
+  return `
+  <div class="card center" style="padding:34px 20px">
+    <div style="font-size:44px">🎉</div>
+    <h2 style="font-size:20px;margin:12px 0 6px">这一轮结束</h2>
+    <div class="muted small">今天累计 ${log.n} 新词 · ${log.r} 复习 · 正确 ${log.ok}</div>
+    <div class="stat3" style="margin-top:22px">
+      <div class="stat"><b>${S.ok}</b><span>答对</span></div>
+      <div class="stat"><b>${S.bad}</b><span>答错</span></div>
+      <div class="stat"><b>${c.due}</b><span>待复习</span></div>
+    </div>
+    <button class="btn primary wide" style="margin-top:22px" data-act="home">回到今日</button>
+    <button class="btn wide" style="margin-top:9px" data-act="restart">再来一轮</button>
+  </div>`;
+}
+
+/* ───────────── 导入 ───────────── */
+function parseWordLines(text) {
+  const out = [];
+  for (let line of text.split(/\r?\n/)) {
+    line = line.replace(/^\s*\d+[.、)]\s*/, '').trim();
+    if (!line) continue;
+    let w = '', zh = '';
+    if (line.includes('\t')) { const p = line.split('\t'); w = p[0].trim(); zh = p.slice(1).join(' ').trim(); }
+    else if (/\s{2,}|[—–]|\s-\s/.test(line)) { const p = line.split(/\s{2,}|[—–]|\s-\s/); w = p[0].trim(); zh = p.slice(1).join(' ').trim(); }
+    else {
+      const m = line.match(/^([А-Яа-яЁё\u0301][А-Яа-яЁё\u0301\-\s]*?)[,:：;；]\s*(.+)$/);
+      if (m) { w = m[1].trim(); zh = m[2].trim(); }
+      else { const p = line.split(/\s+/); w = p[0]; zh = p.slice(1).join(' '); }
+    }
+    w = w.replace(/[.,;；]+$/, '').trim();
+    if (!/[А-Яа-яЁё]/.test(w)) continue;
+    if (!/[\u4e00-\u9fa5]/.test(zh)) { out.skipped = (out.skipped || 0) + 1; continue; }
+    out.push({ w, zh, pos: '', theme: classify(w, zh) });
+  }
+  return out;
+}
+
+function openImport() {
+  sheet(`
+    <h3>导入生词表</h3>
+    <p class="small muted" style="margin:6px 0 12px">一行一个词：<span class="kbd">слово 中文</span>、Tab、或 <span class="kbd">—</span> 分隔都行。没写板块的按词根 + 中文自动归类。</p>
+    <textarea id="impText" placeholder="например:
+земля 土地
+река	河流
+море — 海
+книга 书"></textarea>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <label class="btn" style="flex:1">选 txt / csv 文件<input type="file" id="impFile" accept=".txt,.csv,.md,text/plain" hidden></label>
+      <button class="btn" data-act="close">取消</button>
+    </div>
+    <button class="btn primary wide" style="margin-top:10px" data-act="parse">解析并预览</button>`);
+  const f = $('#impFile');
+  if (f) f.onchange = () => {
+    const file = f.files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => { $('#impText').value = rd.result; toast('已读入 ' + file.name); };
+    rd.readAsText(file, 'utf-8');
+  };
+}
+
+function openPreview(rows) {
+  if (!rows.length) return toast('没解析出俄语单词，检查一下格式');
+  const opts = sel => `<option value="">未分类</option>` +
+    THEMES.map(t => `<option value="${t.id}" ${t.id === sel ? 'selected' : ''}>${t.n}. ${t.name}</option>`).join('');
+  const rowsHtml = rows.slice(0, 300).map((r, i) => `
+    <tr><td style="font-weight:600">${esc(r.w)}</td><td class="muted">${esc(r.zh)}</td>
+      <td><select data-row="${i}" style="padding:5px 6px;font-size:12px;border-radius:8px">${opts(r.theme)}</select></td></tr>`).join('');
+  sheet(`
+    <h3>解析到 ${rows.length} 个词</h3>
+    <p class="small muted" style="margin:6px 0 10px">自动归类不准的，在这里改一下再导入。${rows.skipped ? `<br>另有 ${rows.skipped} 行没有中文释义，已跳过。` : ''}</p>
+    <div style="max-height:46vh;overflow:auto"><table class="tbl"><tr><th>单词</th><th>释义</th><th style="width:38%">板块</th></tr>${rowsHtml}</table></div>
+    <div class="row" style="gap:8px;margin-top:14px">
+      <button class="btn" style="flex:1" data-act="close">取消</button>
+      <button class="btn primary" style="flex:1" data-act="doimport">导入 ${rows.length} 词</button>
+    </div>`);
+  $('#sheet').dataset.rows = JSON.stringify(rows);
+  $('#sheet').querySelectorAll('select[data-row]').forEach(sel => {
+    sel.onchange = () => {
+      const all = JSON.parse($('#sheet').dataset.rows);
+      all[+sel.dataset.row].theme = sel.value;
+      $('#sheet').dataset.rows = JSON.stringify(all);
+    };
+  });
+}
+
+function doImport() {
+  const rows = JSON.parse($('#sheet').dataset.rows || '[]');
+  const bk = curBook();
+  let add = 0, dup = 0;
+  for (const r of rows) {
+    const id = norm(r.w); if (!id) continue;
+    if (bk.words.some(w => w.id === id)) { dup++; continue; }
+    bk.words.push({ id, w: r.w, zh: r.zh || '', pos: r.pos || '', theme: r.theme || '' });
+    add++;
+  }
+  save(); closeSheet(); go('books');
+  toast(`导入 ${add} 词${dup ? `，跳过重复 ${dup}` : ''}`);
+}
+
+function openWordEditor() {
+  const ws = bookWords();
+  const opts = sel => `<option value="">未分类</option>` +
+    THEMES.map(t => `<option value="${t.id}" ${t.id === sel ? 'selected' : ''}>${t.n}.${t.name}</option>`).join('');
+  const html = ws.map((w, i) => `<tr>
+      <td style="font-weight:600">${esc(w.w)}</td><td class="muted">${esc(w.zh)}</td>
+      <td><select data-w="${i}" style="padding:4px 5px;font-size:12px;border-radius:8px">${opts(w.theme)}</select></td></tr>`).join('');
+  sheet(`
+    <h3>单词表（${ws.length}）</h3>
+    <p class="small muted" style="margin:6px 0 10px">改完点保存。</p>
+    <div style="max-height:60vh;overflow:auto"><table class="tbl"><tr><th>单词</th><th>释义</th><th style="width:30%">板块</th></tr>${html}</table></div>
+    <div class="row" style="gap:8px;margin-top:14px">
+      <button class="btn" style="flex:1" data-act="close">取消</button>
+      <button class="btn primary" style="flex:1" data-act="save-words">保存</button>
+    </div>`);
+  $('#sheet').querySelectorAll('select[data-w]').forEach(sel => {
+    sel.onchange = () => { ws[+sel.dataset.w].theme = sel.value; };
+  });
+}
+
+/* ───────────── 弹层 / 导出 ───────────── */
+function sheet(html) {
+  $('#sheet').innerHTML = html;
+  $('#modal').classList.add('on');
+  bindActs($('#sheet'));
+}
+function closeSheet() { $('#modal').classList.remove('on'); $('#sheet').innerHTML = ''; }
+
+function download(name, text, mime = 'text/plain') {
+  const blob = new Blob([text], { type: mime + ';charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+/* ───────────── 事件 ───────────── */
+function handleAct(el, e) {
+  const act = el.dataset.act;
+  if (act === 'start') startSession();
+  else if (act === 'kill') {
+    const id = el.dataset.id;
+    const wd = wordById(id);
+    const inStudy = view === 'study' && S;
+    if (inStudy) pushHist({ killed: true });
+    DB.killed[id] = 1; delete DB.states[id]; delete DB.favs[id];
+    save(); sfx('kill');
+    if (inStudy) S.lastKill = id;
+    toast(`已斩：${wd ? wd.w : ''}`);
+    if (inStudy) { S.i++; if (S.i >= S.q.length) finishSession(); else nextCard(); }
+    else render();
+  }
+  else if (act === 'unkill') {
+    const id = el.dataset.id;
+    delete DB.killed[id]; save(); sfx('check');
+    if (S) S.lastKill = null;
+    toast('已恢复：' + ((wordById(id) || {}).w || ''));
+    if ($('#modal').classList.contains('on')) openKilledList(); else render();
+  }
+  else if (act === 'unkill-all') { DB.killed = {}; save(); closeSheet(); render(); toast('已全部放回'); }
+  else if (act === 'killed-list') openKilledList();
+  else if (act === 'back') {
+    if (!S || !S.hist.length) return toast('已经是第一个词了');
+    const h = S.hist.pop();
+    if (h.killed) delete DB.killed[h.id];
+    if (h.state) DB.states[h.id] = h.state; else delete DB.states[h.id];
+    DB.logs[todayStr()] = h.log;
+    S.q.length = h.qlen; S.ok = h.ok; S.bad = h.bad;
+    S.i = h.i; S.answered = false; S.pick = -1; S.lastKill = null;
+    save(); render();
+  }
+  else if (act === 'unkill-all') { DB.killed = {}; save(); render(); toast('已全部恢复'); }
+  else if (act === 'checkin') { if (!isChecked()) { doCheckin(); sfx('check'); toast('签到成功 · 连续 ' + streakDays() + ' 天'); render(); } }
+  else if (act === 'theme') openThemeSheet(el.dataset.t, e);
+  else if (act === 'books') go('books');
+  else if (act === 'book') { DB.cur = el.dataset.b; save(); render(); }
+  else if (act === 'import') openImport();
+  else if (act === 'newbook') openNewBook();
+  else if (act === 'edit-words') openWordEditor();
+  else if (act === 'fav') {
+    const id = el.dataset.id;
+    if (DB.favs[id]) delete DB.favs[id]; else DB.favs[id] = 1;
+    save();
+    if (view === 'study' && S) render(); else render();
+  }
+  else if (act === 'study-favs') startSession({ favs: true });
+  else if (act === 'export-csv') {
+    const csv = 'word,meaning,theme\n' + bookWords().map(w => `"${w.w}","${(w.zh || '').replace(/"/g, '""')}","${w.theme || ''}"`).join('\n');
+    download('俄语词书.csv', '\ufeff' + csv, 'text/csv');
+  }
+  else if (act === 'export-json') download('俄语背单词备份.json', JSON.stringify(DB, null, 1), 'application/json');
+  else if (act === 'import-json') pickJson();
+  else if (act === 'reset') { if (confirm('清空所有学习进度和打卡？（词书保留）')) { DB.states = {}; DB.logs = {}; DB.checkins = {}; save(); render(); toast('已清空'); } }
+  else if (act === 'replan') openReplan();
+  else if (act === 'testspeak') speak('Здравствуйте! Это русский язык.');
+  else if (act === 'testsfx') { sfx('ok'); setTimeout(() => sfx('bad'), 420); setTimeout(() => sfx('kill'), 840); }
+  else if (act === 'say') speak(el.dataset.w);
+  else if (act === 'quit') { if (confirm('退出这次学习？进度已保存。')) { S = null; go('today'); } }
+  else if (act === 'pick') pickAnswer(+el.dataset.k);
+  else if (act === 'grade') applyGrade(+el.dataset.g);
+  else if (act === 'home') { S = null; go('today'); }
+  else if (act === 'restart') startSession();
+  else if (act === 'close') closeSheet();
+  else if (act === 'parse') openPreview(parseWordLines($('#impText').value));
+  else if (act === 'doimport') doImport();
+  else if (act === 'save-words') { save(); closeSheet(); render(); toast('已保存'); }
+}
+function bindActs(root) {
+  root.querySelectorAll('[data-act]').forEach(el => { el.onclick = (e) => handleAct(el, e); });
+}
+function bind() {
+  bindActs($('#view'));
+  $('#view').querySelectorAll('input[data-set]').forEach(inp => {
+    inp.oninput = inp.onchange = () => {
+      const k = inp.dataset.set;
+      if (k === 'dark') { DB.settings.theme = inp.checked ? 'dark' : 'light'; applyTheme(); }
+      else if (inp.type === 'checkbox') DB.settings[k] = inp.checked;
+      else DB.settings[k] = +inp.value;
+      save();
+      if (inp.type === 'range') render();
+    };
+  });
+}
+
+function openThemeSheet(tid, e) {
+  if (e) e.stopPropagation();
+  const t = THEMES.find(x => x.id === tid);
+  const list = bookWords().filter(w => (tid ? w.theme === tid : !w.theme));
+  const learned = list.filter(w => DB.states[w.id]).length;
+  sheet(`
+    <h3>${t ? t.n + '. ' + t.name : '未分类'}</h3>
+    <div class="small muted" style="margin:4px 0 14px">${list.length} 词 · 学过 ${learned}</div>
+    <button class="btn primary wide" data-act="study-theme" data-t="${tid || '!'}">学这个板块</button>
+    <div style="max-height:46vh;overflow:auto;margin-top:14px">
+      ${list.map(w => `<div class="list-row">
+        <div style="flex:1"><div class="w">${esc(w.w)}</div><div class="z">${esc(w.zh)}</div></div>
+        <span class="tag ${isMastered(DB.states[w.id]) ? 'ok' : DB.states[w.id] ? 'warn' : ''}">${isMastered(DB.states[w.id]) ? '已掌握' : DB.states[w.id] ? '学过' : '新'}</span>
+        <button class="mini ${isFav(w.id) ? 'on' : ''}" data-act="fav" data-id="${w.id}">${isFav(w.id) ? '★' : '☆'}</button>
+      </div>`).join('') || '<div class="empty">这个板块还没词</div>'}
+    </div>
+    <button class="btn wide" style="margin-top:12px" data-act="close">关闭</button>`);
+  $('#sheet').querySelector('[data-act="study-theme"]').onclick = () => { closeSheet(); startSession({ theme: tid || '!' }); };
+}
+
+function openKilledList() {
+  const list = bookWords().filter(w => isKilled(w.id));
+  sheet(`
+    <h3>已斩 ${list.length} 个词</h3>
+    <p class="small muted" style="margin:6px 0 10px">误斩的点「放回」，词会重新回到学习队列。</p>
+    <div style="max-height:54vh;overflow:auto">
+      ${list.map(w => `<div class="list-row">
+        <div style="flex:1"><div class="w">${esc(w.w)}</div><div class="z">${esc(w.zh)}</div></div>
+        <button class="btn" style="padding:7px 12px" data-act="unkill" data-id="${w.id}">放回</button>
+      </div>`).join('') || '<div class="empty">还没斩过词</div>'}
+    </div>
+    <div class="row" style="gap:8px;margin-top:14px">
+      ${list.length ? `<button class="btn" style="flex:1" data-act="unkill-all">全部放回</button>` : ''}
+      <button class="btn primary" style="flex:1" data-act="close">关闭</button>
+    </div>`);
+}
+
+function openNewBook() {  sheet(`<h3>新建词书</h3><p class="small muted" style="margin:6px 0 12px">先起个名，再往里导词。</p>
+    <input type="text" id="nbName" placeholder="例如：大学俄语（东方）2">
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="flex:1" data-act="close">取消</button>
+    <button class="btn primary" style="flex:1" id="nbOk">创建</button></div>`);
+  $('#nbOk').onclick = () => {
+    const name = ($('#nbName').value || '').trim();
+    if (!name) return toast('起个名字');
+    const id = 'b' + Date.now().toString(36);
+    DB.books.push({ id, name, words: [] });
+    DB.cur = id; save(); closeSheet(); go('books');
+  };
+}
+
+function openReplan() {
+  sheet(`<h3>按剩余天数重排</h3><p class="small muted" style="margin:6px 0 12px">还有 ${counts().fresh} 个生词，想在多少天内学完？</p>
+    <input type="number" id="rpDays" value="30" min="1" max="999">
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="flex:1" data-act="close">取消</button>
+    <button class="btn primary" style="flex:1" id="rpOk">重排</button></div>`);
+  $('#rpOk').onclick = () => {
+    const d = clamp(+$('#rpDays').value || 30, 1, 999);
+    DB.settings.newPerDay = clamp(Math.max(5, Math.ceil(counts().fresh / d / 5) * 5), 5, 100);
+    save(); closeSheet(); render(); toast(`每天 ${DB.settings.newPerDay} 个新词`);
+  };
+}
+
+function pickJson() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const d = JSON.parse(rd.result);
+        if (!d.books || !d.states) throw new Error('bad');
+        if (!confirm('恢复备份会覆盖当前数据，确定？')) return;
+        DB = d; DB.settings = Object.assign(freshDB().settings, DB.settings || {});
+        DB.favs = DB.favs || {}; DB.checkins = DB.checkins || {};
+        applyTheme(); save(); render(); toast('已恢复');
+      } catch (e) { toast('备份文件读不了'); }
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ───────────── 启动 ───────────── */
+function boot() {
+  DB = loadDB();
+  applyTheme();
+  $('#tabs').innerHTML = VIEWS.map(v =>
+    `<button data-v="${v.id}" class="${v.id === view ? 'on' : ''}"><span class="ic">${v.ic}</span>${v.name}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.v));
+  $('#modal').onclick = e => { if (e.target.id === 'modal') closeSheet(); };
+
+  document.addEventListener('keydown', e => {
+    if (view !== 'study' || !S) return;
+    if (e.key >= '1' && e.key <= '4' && !S.answered) pickAnswer(+e.key - 1);
+    else if (e.key === ' ' && S.answered) { e.preventDefault(); applyGrade(4); }
+  });
+
+  render(); save();
+
+  const h = (location.hash || '').replace('#', '');
+  const mw = location.search.match(/[?&]w=(\d+)/);
+  if (mw) document.documentElement.style.setProperty('--appw', mw[1] + 'px');
+  if (VIEWS.some(v => v.id === h)) { view = h; render(); }
+  else if (h === 'study') setTimeout(() => startSession(), 30);
+  else if (h === 'answer') setTimeout(() => { startSession(); setTimeout(() => pickAnswer(0), 150); }, 30);
+  else if (h === 'import') setTimeout(() => openImport(), 30);
+  else if (h === 'demo-favs') setTimeout(() => { DB.favs[bookWords()[3].id] = 1; DB.favs[bookWords()[7].id] = 1; save(); view = 'favs'; render(); }, 30);
+  else if (h === 'dark') setTimeout(() => { DB.settings.theme = 'dark'; applyTheme(); save(); render(); }, 30);
+  else if (h === 'demo-back') setTimeout(() => {
+    startSession();
+    setTimeout(() => {
+      const k = S.opts.findIndex(o => o.id === S.q[S.i].id);
+      pickAnswer(k);
+      setTimeout(() => {
+        applyGrade(4);
+        setTimeout(() => { const b = document.querySelector('[data-act="back"]'); if (b) b.click(); }, 160);
+      }, 160);
+    }, 120);
+  }, 30);
+  else if (h === 'food') setTimeout(() => startSession({ theme: 'food' }), 30);
+  else if (h === 'demo-kill') setTimeout(() => {
+    startSession();
+    setTimeout(() => { const b = document.querySelector('[data-act="kill"]'); if (b) b.click(); }, 160);
+  }, 30);
+  else if (h === 'conj') setTimeout(() => { startSession({ theme: 'action' }); setTimeout(() => { const k = S.opts.findIndex(o => o.id === S.q[S.i].id); pickAnswer(k); }, 120); }, 30);
+}
+if (typeof document !== 'undefined') boot();
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { parseWordLines, classify, seedBook, norm, THEMES, BOOK1, VERBS1 };
+}
+
+</script>
+</body>
+</html>
